@@ -39,7 +39,10 @@ A flat YAML list, one entry per physical dataset. Each entry becomes a
   version: 1
 ```
 
-Required fields: `sample`, `miniaod`, `nanoaod`, `year`, `supplements_path`, `is_mc`.
+Required fields: `sample`, `miniaod`, `nanoaod`, `nanoaod_version`, `year`,
+`supplements_path`, `is_mc`. `nanoaod_version` (integer, e.g. 12 or 15) is not used by this
+repo's scripts, but SupplementCreation's copy of this file needs it to decide
+`recomputeMuonIds` -- keep the two files in step.
 Optional: `cross_section` (MC only), `era`/`index`/`version` (data only).
 
 - `sample` -- the grouping name used for output filenames (`datasets/central/<sample>.json`).
@@ -158,7 +161,7 @@ python3 scripts/datasets/create_supplement_definition.py \
   directly out of each file with `uproot` -- for supplement files always, and for the
   central/skim side too when in skim mode (see below).
 - Without `--skim-channel`: the other side is central NanoAOD, discovered via a
-  `dasgoclient` query (`file,lumi dataset=<nanoaod> run=<run>`) restricted to whatever
+  `dasgoclient` query (`file,lumi dataset=<nanoaod> run=<run> status=valid`) restricted to whatever
   runs the supplement files actually cover, since central NanoAOD is a registered DAS
   dataset. Output: `datasets/supplements/<sample>.json`.
 - With `--skim-channel <channel>`: the other side is that channel's skim files instead.
@@ -175,6 +178,17 @@ python3 scripts/datasets/create_supplement_definition.py \
   since `create_skim_dataset_definition.py` copies it from central metadata unchanged),
   `sample`, `year`, `version`, and `era` if set. `files` maps each central-or-skim LFN to
   a list of `root://cmseos.fnal.gov/...` supplement file paths.
+- `rejected_lumis` (MC from DAS only): every `[run, lumi]` that appears in more than one
+  valid MiniAOD file (`file,lumi dataset=<miniaod> run=<run> status=valid`). Some MC
+  datasets simulated the same events twice, so (run, lumi, event) isn't unique there and
+  the join could attach a supplement row to the wrong copy. The count is printed per
+  dataset. At run time `SupplementPlugin.drop_rejected_lumis` removes these events before
+  PocketCoffea sums genWeight, so they're excluded rather than cut. Always written for MC
+  (even empty) so it's visible that the check ran; absent for data and EOS-type datasets,
+  where the EOS path still raises on any lumi in more than one file. `--append` takes the
+  union; `--skim-channel` copies the list from the matching `datasets/supplements` entry.
+- `status=valid` matters: without it DAS also returns invalidated files, which made 17
+  datasets look duplicated when they were a valid file plus an invalidated copy.
 
 ## How the outputs get consumed
 
