@@ -37,8 +37,10 @@ many `output_{sample}.coffea` files (one per sample) that need to be merged into
 `scripts/commands/calc_d0_correction.py` fits the data and MC d0 distributions for each
 year with a double gaussian and builds the d0 correction from the fits. It writes
 `d0_correction_fit<B>.json.gz` (a correctionlib file with `electron_d0_correction_<year>` and
-`muon_d0_correction_<year>` for each year) plus fit plots (`combined_distributions_*.png`,
-`single_data_*.png`, `single_mc_*.png`) to `--output-dir`. Pass one flag per available
+`muon_d0_correction_<year>` for each year) to `--output-dir`, along with fit plots
+(`combined_distributions_*.png`, `single_data_*.png`, `single_mc_*.png`) and correction
+plots for all years (`correction_{ele,mu}.png`: corrected vs input |d0|, 0-1000 um;
+`correction_ratio_{ele,mu}.png`: corrected / input |d0|, 1 um to 10 cm). Pass one flag per available
 channel, pointing at that channel's `output_all.coffea` from step 1. `--emu` is always
 required, along with at least one of `--ee` or `--mumu`; the electron corrections use
 `--ee` and the muon corrections use `--mumu`:
