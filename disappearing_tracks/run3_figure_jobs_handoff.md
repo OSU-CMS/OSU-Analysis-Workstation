@@ -5,7 +5,8 @@ Draft 2026-12-02. Companion to `preapproval_job_handoff_plan.md` (the pre-approv
 
 **Reuse, don't duplicate.** One-time setup, the inputs bundle, and how outputs are delivered are in
 `preapproval_job_handoff_plan.md`:
-- §2: Matt's preparation. Done on 2026-12-02: code pushed as MattDev `8bbddfc`, inputs bundle
+- §2: Matt's preparation. Done on 2026-12-02: code pushed as MattDev `7a2deb1` (with the portable job scripts and
+  the colleague's step-by-step `pocket_coffea/jobs/README.md`), inputs bundle
   `/store/group/lpcdisapptrks/disapptrks_output/inputs/inputs_20261202.tar.gz`.
 - §3: colleague setup.
 - §4: running and delivering outputs.
@@ -22,7 +23,7 @@ This file only adds the jobs behind the AN figures.
 | N2 | Scaled-down E_T^miss histograms (electron, tau) | `fig:scaledETMiss*` (Figs. 45–48) | pmiss_poffline reruns; ~5–6.5 h each (2024 electron 299 min, 2025 tau 386 min) | no: code first | code: Matt/Claude; runs: **colleague** |
 | N3 | Per-path trigger efficiencies (per-path and IsoTrk50-leg numerators) | `fig:mainPathEfficiency`, `fig:pathEfficienciesPart1-4` (Figs. 67–71) | `met_trigger_efficiency` reruns, Muon data + W→ℓν MC, 7 periods | no: code first | code: Matt/Claude; runs: **colleague** |
 | N4 | Angular variables 2024–26: a "basic selection without the angular cuts" category for data, background MC and signal | `fig:angularVariables` (Fig. 14) | JetMET data + MC, 3 periods | no: code first (no such category today) | code: Matt/Claude; runs: **colleague** |
-| R3 | Muon `pmiss_poffline` 2022 CD, 2022 EFG, for the lepton-visible 2D only (see §2) | `fig:leptonMETMinusOne*`, Appendix F (Figs. 27–30) | 2 full-NanoAOD jobs | **yes**, at `8bbddfc` + bundle (same command and tag as pre-approval C) | **colleague** |
+| R3 | Muon `pmiss_poffline` 2022 CD, 2022 EFG, for the lepton-visible 2D only (see §2) | `fig:leptonMETMinusOne*`, Appendix F (Figs. 27–30) | 2 full-NanoAOD jobs | **yes**, at `7a2deb1` + bundle (same command and tag as pre-approval C) | **colleague** |
 | L1 | Lifetime reweighting validation (generator-level chargino ctau for all events) | `fig:lifetimeReweighting` (Fig. 2) | small signal jobs | no: code first | Matt/Claude (not worth handing over) |
 
 Done or not needing jobs: BPix map, lepton P_offline/P_trigger plots, electron fiducial maps, signal cutflow, signal
@@ -51,7 +52,7 @@ pmiss_poffline) rerun the same modes that N1 and N2 need, at dE/dx (2.0, 2.5).
 Decided 2026-12-02: any lepton-background rerun must keep the 2D with the lepton counted as visible
 (`n{Electron,Muon,Tau}BackgroundDeltaPhiMetJetLeadingVsMetNoMuPt_<layer>`, the AN's `<flavor>METJET` panels). It was
 dropped from the AN today only because outputs made before DisappTrks_Nano `057dc86` lack it. It comes from the
-`*_pmiss_poffline` modes, is on by default at `8bbddfc`, and needs no flag. After each rerun, check that the output
+`*_pmiss_poffline` modes, is on by default at `7a2deb1`, and needs no flag. After each rerun, check that the output
 contains it.
 
 | Flavor | Already have it | Rerun by pre-approval B/C | Rerun by N2 | Needs a run only for this |
@@ -105,7 +106,7 @@ scale 0–0.006, as the AN's 2023 C example), then add the muon maps to Appendix
 
 ### Fallback only (if outputs are gone, and Matt agrees): rerun
 
-Prerequisites: colleague setup per `preapproval_job_handoff_plan.md` §3 (checkout at MattDev `8bbddfc`, inputs
+Prerequisites: colleague setup per `preapproval_job_handoff_plan.md` §3 (checkout at MattDev `7a2deb1`, inputs
 bundle unpacked, own grid proxy). Use the `disapptrks-job-submission` and `disapptrks-lpc-execution` skills.
 
 Per missing period, from `pocket_coffea/` inside `./shell`:
