@@ -6,7 +6,7 @@ fair-share priority.
 
 **How to run anything:** `pocket_coffea/jobs/README.md` in DisappTrks_Nano. It covers setup, the inputs bundle, smoke
 tests, running, delivery, and when to stop and ask.
-- Code: `OSU-CMS/DisappTrks_Nano`, branch `MattDev`, commit **`6b299f7`**.
+- Code: `OSU-CMS/DisappTrks_Nano`, branch `MattDev`, commit **`08ca313`** (adds the AN-figure histogram flags, N1/N2).
 - Inputs bundle:
   `root://cmseos.fnal.gov//store/group/lpcdisapptrks/disapptrks_output/inputs/inputs_20261202.tar.gz`.
 
@@ -29,21 +29,40 @@ tests, running, delivery, and when to stop and ask.
    2026. Rebuild each map, check it reproduces the production map on EOS exactly, and copy it to EOS. Rerun only if
    they are gone, and only with Matt's OK.
 
-### Later: wait until Matt posts the flag commits in section 3
+### Next: the reruns with the AN-figure histograms (flags N1/N2 exist since `08ca313`)
 
-The pre-approval tau and electron reruns are **on hold** until two new opt-in histogram flags exist: P_veto KS
-histograms (N1) and scaled-down E_T^miss (N2). With the flags on, each period runs once instead of twice.
+`AN_HISTS=1` turns on the P_veto KS histograms (N1) for `*_pveto` modes and the scaled-down E_T^miss histograms (N2)
+for electron/tau `pmiss_poffline`; every other histogram is unchanged. `TAG_SUFFIX=_anhists` is only for periods whose
+output already exists (the script skips existing outputs). Smoke-test once with `SMOKE=1` added.
 
-3. **Tau backgrounds** (pre-approval B): `tau_mu_pveto` and `tau_ele_pveto` 2024–26, `tau_pmiss_poffline` 2023 C–2026,
-   with the N1 and N2 flags on. 9 jobs.
-4. **Electron `pmiss_poffline` 2025, 2026** (pre-approval C, electron part), with the N2 flag. 2 jobs.
-5. **N2 reruns of periods that already exist:** electron `pmiss_poffline` 2022 CD–2024 and tau `pmiss_poffline`
-   2022 CD, 2022 EFG, with the N2 flag. 7 jobs. These need the new output tag from the flag commit, because the
-   scripts skip outputs that already exist.
-6. **N1 P_veto KS:** `electron_pveto` and `muon_pveto` for the representative periods, with the N1 flag. Tau KS comes
-   from job 3.
-7. **N3 per-path trigger efficiencies** (`met_trigger_efficiency`, Muon data + W→ℓν MC, all periods) and **N4 angular
-   variables** (JetMET data + background MC + signal, 2024–26), once their code exists.
+3. **Tau backgrounds** (pre-approval B), new outputs, production tag. 11 jobs.
+   ```bash
+   ENVSPEC="CHAIN=tau MODES=tau_mu_pveto,tau_ele_pveto ERAS=2024,2025,2026 AN_HISTS=1" LOG=tau_pveto \
+     bash pocket_coffea/jobs/launch.sh run_lepton_bkg.sh
+   ENVSPEC="CHAIN=tau MODES=tau_pmiss_poffline ERAS=2023C,2023D,2024,2025,2026 AN_HISTS=1" LOG=tau_pmiss \
+     bash pocket_coffea/jobs/launch.sh run_lepton_bkg.sh
+   ```
+4. **Electron `pmiss_poffline` 2025, 2026** (pre-approval C, electron part), new outputs, production tag. 2 jobs.
+   ```bash
+   ENVSPEC="CHAIN=electron MODES=electron_pmiss_poffline ERAS=2025,2026 AN_HISTS=1" LOG=ele_pmiss \
+     bash pocket_coffea/jobs/launch.sh run_lepton_bkg.sh
+   ```
+5. **Scaled-down E_T^miss for periods that already exist** (N2), tag suffix `_anhists`. 7 jobs.
+   ```bash
+   ENVSPEC="CHAIN=electron MODES=electron_pmiss_poffline ERAS=2022CD,2022EFG,2023C,2023D,2024 AN_HISTS=1 TAG_SUFFIX=_anhists" \
+     LOG=ele_pmiss_anhists bash pocket_coffea/jobs/launch.sh run_lepton_bkg.sh
+   ENVSPEC="CHAIN=tau MODES=tau_pmiss_poffline ERAS=2022CD,2022EFG AN_HISTS=1 TAG_SUFFIX=_anhists" \
+     LOG=tau_pmiss_anhists bash pocket_coffea/jobs/launch.sh run_lepton_bkg.sh
+   ```
+6. **P_veto KS for electrons and muons** (N1), representative periods (proposed 2022 EFG and 2024; section 5), tag
+   suffix `_anhists`. 4 jobs. Tau KS comes from job 3.
+   ```bash
+   ENVSPEC="CHAIN=electron MODES=electron_pveto ERAS=2022EFG,2024 AN_HISTS=1 TAG_SUFFIX=_anhists" LOG=ele_ks \
+     bash pocket_coffea/jobs/launch.sh run_lepton_bkg.sh
+   ENVSPEC="CHAIN=muon MODES=muon_pveto ERAS=2022EFG,2024 AN_HISTS=1 TAG_SUFFIX=_anhists" LOG=mu_ks \
+     bash pocket_coffea/jobs/launch.sh run_lepton_bkg.sh
+   ```
+7. **N3 per-path trigger efficiencies** and **N4 angular variables**: later, once their code exists (section 3).
 
 Every `pmiss_poffline` rerun also keeps the lepton-visible MET-no-mu vs Δφ 2D (on by default). After jobs 1, 3 and 4,
 every period has it.
@@ -72,8 +91,8 @@ untracked input changes, the inputs bundle is refreshed.
 
 | ID | Flag | Modes | Commit / output tag |
 |---|---|---|---|
-| N1 | P_veto KS histograms: probe pT for N_tp and N_tp,veto (OS and SS), tag-probe mass before pair cuts | `electron_pveto`, `muon_pveto`, `tau_mu_pveto`, `tau_ele_pveto` | `________` |
-| N2 | Scaled-down E_T^miss: nominal and scaled-down MET-no-mu, for P_offline × P_trigger | `electron_pmiss_poffline`, `tau_pmiss_poffline` | `________` |
+| N1 | P_veto KS histograms: probe pT for N_tp and N_tp,veto (OS and SS), tag-probe mass before pair cuts | `electron_pveto`, `muon_pveto`, `tau_mu_pveto`, `tau_ele_pveto` | **`08ca313`**, `DISAPPTRKS_PVETO_KS_HISTOGRAMS=1` (via `AN_HISTS=1`) |
+| N2 | Scaled-down E_T^miss: nominal and scaled-down MET-no-mu, for P_offline × P_trigger | `electron_pmiss_poffline`, `tau_pmiss_poffline` | **`08ca313`**, `DISAPPTRKS_SCALED_MET_HISTOGRAMS=1` (via `AN_HISTS=1`) |
 | N3 | Per-path and IsoTrk50-leg numerators | `met_trigger_efficiency` | `________` |
 | N4 | Basic selection without the angular cuts (category) | data + MC + signal | `________` |
 
@@ -87,7 +106,8 @@ untracked input changes, the inputs bundle is refreshed.
 ## 5. Decisions (Matt) and open items
 
 Decided 2026-12-02:
-- Hold B and C's electron jobs for the N1/N2 flags; C's muon jobs start now.
+- Hold B and C's electron jobs for the N1/N2 flags; C's muon jobs start now. (Flags added in `08ca313`; the hold is
+  lifted once that commit is on GitHub.)
 - D and the E_calo figure stay with Matt.
 - E is not rerun.
 - Muon fiducial maps in the AN are the production `v2` maps, from czheng's original outputs.
@@ -96,7 +116,7 @@ Decided 2026-12-02:
 Open:
 - Which representative periods for KS. Proposed: 2022 EFG and 2024, the largest pre- and post-BPix data sets
   (Run 2 showed two years).
-- Write the N1–N4 flags (section 3).
+- Write the N3 and N4 flags (section 3). N1 and N2 are done (`08ca313`).
 
 ## Appendix: muon fiducial maps (job 2), for czheng's Claude
 
