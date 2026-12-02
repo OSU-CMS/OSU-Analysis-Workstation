@@ -102,7 +102,8 @@ early-December nobackup reboot first.
   `fig:signalCutFlow`). In progress 2026-12-02: the dE/dx stage was already applied but
   folded into the `track_calo10` step (cumulative stages). One-line change in a detached
   worktree (LPC `claude_scratch/dtn_cutflow_wt`, `cuts.py` SIGNAL_ACCEPTANCE_CARTESIAN_FIELDS
-  gets `track_dedxMaxOverMedian` after `track_highPurity`; not committed to MattDev);
+  gets `track_dedxMaxOverMedian` after `track_highPurity`; committed and pushed as MattDev
+  `6b299f7`);
   full run M700 ctau 10/100/1000, 2022 EFG, dE/dx 2.0/2.5 (NL4 WP = 2.0, decided
   2026-12-02), output `2022EFG/signal_acceptance/M700_cutflow_dedx20_v1` (worktree). In the
   AN (NL6+ main text, NL4/NL5 Appendix H, AN `18e2829`, not yet pushed). Moved from Phase 2 on 2026-12-02: the newest `signal_acceptance`

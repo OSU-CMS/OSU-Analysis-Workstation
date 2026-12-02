@@ -158,5 +158,5 @@ flag on, with the same tags as the pre-approval jobs plus a suffix if needed, an
 ## 5. Open questions for Matt
 
 1. N1 scope: all periods, or representative periods as in Run 2?
-2. The signal-cutflow change (dE/dx as its own `signal_acceptance` step, one line in `cuts.py`, now only in the
-   worktree `claude_scratch/dtn_cutflow_wt`): commit to MattDev?
+
+Resolved 2026-12-02: B/C hold (§2); signal-cutflow change committed and pushed as MattDev `6b299f7`.
