@@ -88,16 +88,21 @@ early-December nobackup reboot first.
 - [ ] Angular variables 2024–26 (`dijet_max_deltaPhi`, `leadingJet_metNoMu_deltaPhi` with
   `DISAPPTRKS_FULL_VARIABLES`); first check which selection the Run 2 plot used.
   Extends `fig:angularVariables` (Run 2 Fig. 14).
-- [ ] Fake-track E_calo data/MC, all periods (Run 2 Fig. 53; extends `fig:fakeTrackECalo`).
-  Inputs: `<period>/fake_tracks/zmumu_ecalo_data_v1` (all 7) and `zmumu_ecalo_dy_v1`
-  (2022–2023 D, from commit `a0ebfaf`, 12/01). 2024–26 DY launched 2026-12-02 on
-  cmslpc315 tmux `ecalo_dy`: 2023 D DY50 skims with `DISAPPTRKS_PILEUP_TARGET_YEAR`,
-  dE/dx 2.0/2.5, outputs `2023D/fake_tracks/zmumu_ecalo_dy_pu<Y>_v1`, dataset JSON
-  `datasets/skim_2023D_DY50_zmumu_z_control_v1_mc_merged.json` (new, untracked). Plot
-  script: LPC `claude_scratch/ecalo_an/plot_ecalo_an.py`.
-
-### Phase 3: new code needed (one MattDev change, then reruns)
-
+- [ ] Fake-track E_calo data/MC (Run 2 Fig. 53; extends `fig:fakeTrackECalo`). **Matt takes this over
+  (2026-12-02)**, together with pre-approval item D (E_calo cutflow, the muon-contamination check).
+  State when handed over:
+  - Inputs: `<period>/fake_tracks/zmumu_ecalo_data_v1` (all 7 periods) and `zmumu_ecalo_dy_v1`
+    (2022 CD–2023 D); `2023D/fake_tracks/zmumu_ecalo_dy_pu2024_v1` (2023 D DY skims with 2024 pileup,
+    dE/dx 2.0/2.5). The pu2025/pu2026 runs were stopped: they reuse the same 2023 D events, so they add no
+    statistics. Dataset JSON `datasets/skim_2023D_DY50_zmumu_z_control_v1_mc_merged.json` (untracked).
+  - Per period, NL4 statistics are too small (current selection: 8–91 data tracks, 4–30 effective DY entries).
+    Pooled, dissertation selection (no highPurity/dE/dx), E_calo < 10 GeV efficiency data vs DY:
+    2022 CD+EFG 0.66±0.06 vs 0.73±0.05 (73 / 86 tracks); 2023 C+D 0.81±0.05 vs 0.64±0.08 (69 / 34);
+    2024–26 data 0.82±0.01 vs 2023 D DY 0.58±0.15 (717 / 10, dominated by a few large weights).
+  - Proposed AN layout (not decided): pooled 2022 and 2023 figures, plus 2024–26 data vs all 2022–23 DY.
+    Caption to state that the fake-track sample is not yet checked for real-muon contamination (item D).
+  - Scripts: LPC `claude_scratch/ecalo_an/` (`plot_ecalo_an.py` per period, `plot_ecalo_pooled.py <out> <variant>`,
+    `ecalo_stats.py` survey); plots in `pooled/`, `pooled_current/`, `out/`.
 - [x] Signal cutflow with the current selection (Run 2 Fig. 20; replaces
   `fig:signalCutFlow`). In progress 2026-12-02: the dE/dx stage was already applied but
   folded into the `track_calo10` step (cumulative stages). One-line change in a detached

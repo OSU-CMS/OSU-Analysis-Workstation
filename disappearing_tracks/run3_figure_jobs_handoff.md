@@ -18,7 +18,7 @@ This file only adds the jobs behind the AN figures.
 | ID | Job | AN figure (Run 2 fig.) | Size | Ready? | Who |
 |---|---|---|---|---|---|
 | R1 | Muon fiducial maps (production `v2`), 2022 CD, 2022 EFG, 2023 D, 2024, 2025, 2026 | `fig:fiducialMaps*`, Appendix G (Figs. 9–12) | none if czheng's original outputs exist; otherwise 5 jobs on full Muon data (2023 C took ~18 min with Condor workers) | find + verify + upload in czheng's area (§3) | **czheng** |
-| R2 | E_calo data/DY, 2024–2026 DY (2023 D DY skims, target-year pileup) | `fig:fakeTrackECalo` (Fig. 53) | 3 small skim jobs | running now (Matt's account) | — |
+| R2 | E_calo data/DY comparison | `fig:fakeTrackECalo` (Fig. 53) | — | Matt is handling it (with pre-approval D) | **Matt**, not the colleague |
 | N1 | P_veto KS histograms: probe pT for N_tp and N_tp,veto, tag-probe mass before pair cuts | new, `backgroundEstimation.tex` P_veto (Figs. 23–26) | pveto reruns; full-NanoAOD, up to ~19 h each (2024 muon pveto took 1147 min) | no: code first | code: Matt/Claude; runs: **colleague** |
 | N2 | Scaled-down E_T^miss histograms (electron, tau) | `fig:scaledETMiss*` (Figs. 45–48) | pmiss_poffline reruns; ~5–6.5 h each (2024 electron 299 min, 2025 tau 386 min) | no: code first | code: Matt/Claude; runs: **colleague** |
 | N3 | Per-path trigger efficiencies (per-path and IsoTrk50-leg numerators) | `fig:mainPathEfficiency`, `fig:pathEfficienciesPart1-4` (Figs. 67–71) | `met_trigger_efficiency` reruns, Muon data + W→ℓν MC, 7 periods | no: code first | code: Matt/Claude; runs: **colleague** |

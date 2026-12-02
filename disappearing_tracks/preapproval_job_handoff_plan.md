@@ -12,7 +12,7 @@ does not. Today Matt's account has 31 of 260 requested workers running.
 | A | Lepton P_veto with W3 counts, 2026 (electron, muon) | W3 lepton-veto SF, lepton bkg | 2 full-NanoAOD jobs | running now | Matt (keep) |
 | B | Tau backgrounds at dE/dx (2.0, 2.5): tau_mu_pveto + tau_ele_pveto 2024-26, tau_pmiss_poffline 2023C, 2023D, 2024-26 | lepton bkg (AN, cards) | 9 full-NanoAOD jobs (each several hours) | **HOLD** (see note below) | **colleague** |
 | C | Electron/muon pmiss_poffline at dE/dx (2.0, 2.5): electron 2025, 2026; muon 2023D, 2024, 2025, 2026 | lepton bkg | 6 full-NanoAOD jobs | muon: yes (`7a2deb1` + bundle); electron: **HOLD** (see note below) | **colleague** |
-| D | E_calo cutflow, 2023D / 2023C / 2022CD, data + DY | E_calo systematic (legacy muon-leak test) | 6 jobs on the Z skims (~30 min each with workers) | yes (`7a2deb1` + bundle) | **colleague** (or Matt locally) |
+| D | E_calo cutflow, 2023D / 2023C / 2022CD, data + DY | E_calo systematic (legacy muon-leak test) | 6 jobs on the Z skims (~30 min each with workers) | yes (`7a2deb1` + bundle) | **Matt** (decided 2026-12-02; not the colleague) |
 | E | ~~Missing inner/middle hits + missing-outer control region rerun at dE/dx (2.0, 2.5)~~ | hit systematics | -- | **not needed** (see note below) | -- |
 | F | highPurity data/MC check on the Z skims | new selection systematic | small | no (code not written) | Matt/Claude writes, colleague may run |
 | G | Higgsino signal production (syst_v2-style) | higgsino limits | 4 local chains, ~1 h each | no (LHE xsec weight, ISR with N2, OSUv4 inputs) | later |
@@ -67,5 +67,5 @@ extraction scripts work unchanged and Matt's chains skip them.
 1. B + C: **decided 2026-12-02** -- hold B and C's electron jobs for the N1/N2 flags; C's muon jobs may start now.
    Still to do before the colleague starts anything: stop the waiting `lepton-tau` chain and end
    `lepton-electron`/`lepton-muon` after their 2026 P_veto, so nothing runs twice.
-2. D (E_calo cutflow): hand over, run locally on Matt's node, or keep queued. (undecided)
+2. D (E_calo cutflow): **decided 2026-12-02** -- Matt runs it himself, with the E_calo figure; not the colleague.
 3. E (hits control region): proposed not to rerun -- v2 is final within < 0.1% (note under the table). Confirm.
