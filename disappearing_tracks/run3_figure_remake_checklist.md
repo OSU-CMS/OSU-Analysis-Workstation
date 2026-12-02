@@ -40,7 +40,8 @@ early-December nobackup reboot first.
   (`leptonBackgroundFiguresAllPeriods.tex`). Made with
   `limits/lifetime_reweighted_run3/scripts/plot_lepton_ptrigger_an.py` on the
   `_dedx_puppi_jetid_v1` outputs (LPC `claude_scratch/lepton_ptrigger_an/`).
-  Lepton-removed 2D only (decided 2026-12-02): the lepton-visible histogram exists only
+  Restore the lepton-visible 2D once every period has it (reruns keep it; see
+  `run3_figure_jobs_handoff.md` §2). For now lepton-removed 2D only (decided 2026-12-02): the lepton-visible histogram exists only
   in outputs made after DisappTrks_Nano `057dc86` (electron 2023C/2024–26, muon
   2023C/2024, tau 2024). Tau trigger efficiency stays off (fixed 0.90).
 - [x] **2023 BPix η–φ map** (made 2026-12-02; in the AN as `fig:bpixProbeTrackDensity`,

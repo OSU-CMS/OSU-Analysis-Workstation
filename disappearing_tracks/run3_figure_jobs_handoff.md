@@ -22,6 +22,7 @@ This file only adds the jobs behind the AN figures.
 | N2 | Scaled-down E_T^miss histograms (electron, tau) | `fig:scaledETMiss*` (Figs. 45–48) | pmiss_poffline reruns; ~5–6.5 h each (2024 electron 299 min, 2025 tau 386 min) | no: code first | code: Matt/Claude; runs: **colleague** |
 | N3 | Per-path trigger efficiencies (per-path and IsoTrk50-leg numerators) | `fig:mainPathEfficiency`, `fig:pathEfficienciesPart1-4` (Figs. 67–71) | `met_trigger_efficiency` reruns, Muon data + W→ℓν MC, 7 periods | no: code first | code: Matt/Claude; runs: **colleague** |
 | N4 | Angular variables 2024–26: a "basic selection without the angular cuts" category for data, background MC and signal | `fig:angularVariables` (Fig. 14) | JetMET data + MC, 3 periods | no: code first (no such category today) | code: Matt/Claude; runs: **colleague** |
+| R3 | Muon `pmiss_poffline` 2022 CD, 2022 EFG, for the lepton-visible 2D only (see §2) | `fig:leptonMETMinusOne*`, Appendix F (Figs. 27–30) | 2 full-NanoAOD jobs | **yes**, at `8bbddfc` + bundle (same command and tag as pre-approval C) | **colleague** |
 | L1 | Lifetime reweighting validation (generator-level chargino ctau for all events) | `fig:lifetimeReweighting` (Fig. 2) | small signal jobs | no: code first | Matt/Claude (not worth handing over) |
 
 Done or not needing jobs: BPix map, lepton P_offline/P_trigger plots, electron fiducial maps, signal cutflow, signal
@@ -44,6 +45,23 @@ pmiss_poffline) rerun the same modes that N1 and N2 need, at dE/dx (2.0, 2.5).
 - Periods not covered by B/C (electron pmiss_poffline 2022 CD–2024; tau 2022 CD/EFG; electron/muon pveto) still need
   separate runs. N1 scope (all periods vs. representative ones, as Run 2 showed only 2017 and 2018) is a decision
   for Matt.
+
+### Lepton-visible MET-no-mu vs Δφ 2D (restore in the P_offline figures)
+
+Decided 2026-12-02: any lepton-background rerun must keep the 2D with the lepton counted as visible
+(`n{Electron,Muon,Tau}BackgroundDeltaPhiMetJetLeadingVsMetNoMuPt_<layer>`, the AN's `<flavor>METJET` panels). It was
+dropped from the AN today only because outputs made before DisappTrks_Nano `057dc86` lack it. It comes from the
+`*_pmiss_poffline` modes, is on by default at `8bbddfc`, and needs no flag. After each rerun, check that the output
+contains it.
+
+| Flavor | Already have it | Rerun by pre-approval B/C | Rerun by N2 | Needs a run only for this |
+|---|---|---|---|---|
+| electron | 2023 C, 2024, 2025, 2026 | (2025, 2026) | 2022 CD, 2022 EFG, 2023 D | — |
+| muon | 2023 C, 2024 | 2023 D, 2025, 2026 | — (muon has no scaled-down MET) | **2022 CD, 2022 EFG** |
+| tau | 2024 | 2023 C, 2023 D, 2025, 2026 | 2022 CD, 2022 EFG | — |
+
+So the only extra jobs are muon `pmiss_poffline` for 2022 CD and 2022 EFG. Once every period has it, the AN P_offline
+figures go back to the Run 2 layout (lepton visible and removed side by side).
 
 ## 3. R1: muon fiducial maps (production `v2`): find czheng's outputs first
 
