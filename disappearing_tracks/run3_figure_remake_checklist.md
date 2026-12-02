@@ -135,10 +135,14 @@ early-December nobackup reboot first.
   vector. Add nominal and scaled-down histograms (and the P_offline·P_trigger ratio) to
   the electron/tau `*_pmiss_poffline` modes, then rerun all periods. The current
   2022–23 AN plots come from the old framework (in the AN since the 2026-09-17 import).
+  **2026-12-02: code done** (MattDev `08ca313`, flag via `AN_HISTS=1` in `jobs/run_lepton_bkg.sh`); the runs are
+  assigned to the colleague in `preapproval_job_handoff_plan.md` (jobs 3–6). Extraction and AN figures still to do.
 - [ ] **P_veto KS tests** (highest priority): probe-pT histograms for N_tp and N_tp,veto
   (OS and SS) and the tag-probe mass before pair requirements, per lepton and per layer.
   Rerun the `*_pveto` modes for all periods, each lepton mode separately.
   Run 2 Figs. 23–26.
+  **2026-12-02: code done** (MattDev `08ca313`, flag via `AN_HISTS=1` in `jobs/run_lepton_bkg.sh`); the runs are
+  assigned to the colleague in `preapproval_job_handoff_plan.md` (jobs 3–6). Extraction and AN figures still to do.
 - [ ] **Lifetime reweighting validation**: store `GenChargino` ctau/Lxy for all events
   (today only for events in the disappearing-track categories), and plot reweighted vs.
   generated samples for 2–3 lifetime pairs with the Run 3 MadGraph signal. Replaces the
