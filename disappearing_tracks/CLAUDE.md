@@ -69,8 +69,11 @@ over SSH (`lpc-remote-session`, `lpc-crab`), not through a local sshfs mount.
 `nano_v2_migration_checklist.md` is the living tracking doc for the current
 dev -> dev_v2 migration (per-dataset verification status, validation log).
 `preapproval_checklist.md` tracks the EXO pre-approval checklist (gates, object
-review, blinding), maintained with the root `exo-preapproval` skill. No other
-scratch directories exist in this analysis yet.
+review, blinding), maintained with the root `exo-preapproval` skill.
+`run3_figure_remake_checklist.md` tracks which Run 2 AN (AN-18-311) figures still need
+a Run 3 version in AN-24-155, and which Run 3 figures don't cover every period yet;
+use it with the `disapptrks-analysis-note` skill. No other scratch directories exist
+in this analysis yet.
 
 ## Reference clones (`ref/`)
 
