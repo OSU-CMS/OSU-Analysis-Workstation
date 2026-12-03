@@ -90,6 +90,8 @@ early-December nobackup reboot first.
 - [ ] Angular variables 2024–26 (`dijet_max_deltaPhi`, `leadingJet_metNoMu_deltaPhi` with
   `DISAPPTRKS_FULL_VARIABLES`); first check which selection the Run 2 plot used.
   Extends `fig:angularVariables` (Run 2 Fig. 14).
+  **2026-12-02: code done** (MattDev `b3f72d0`, `jobs/run_an_figures.sh`); running from Matt's account
+  (cmslpc345, tmux `job7-trig` / `job7-ang`, worktree `claude_scratch/dtn_cutflow_wt`). Plots and AN still to do.
 - [ ] Fake-track E_calo data/MC (Run 2 Fig. 53; extends `fig:fakeTrackECalo`). **Matt takes this over
   (2026-12-02)**, together with pre-approval item D (E_calo cutflow, the muon-contamination check).
   State when handed over:
@@ -160,6 +162,8 @@ On hold (decision 4):
 
 ### Phase 4: results and AN updates
 
+  **2026-12-02: code done** (MattDev `b3f72d0`, `jobs/run_an_figures.sh`); running from Matt's account
+  (cmslpc345, tmux `job7-trig` / `job7-ang`, worktree `claude_scratch/dtn_cutflow_wt`). Plots and AN still to do.
 - [ ] Limits: full Run 3 rerun after the remaining jet ID items (2023 D signal, cards,
   combine). Replaces the `*_20223` plots in `results.tex` (Run 2 Figs. 55–61).
 - [x] Remove the Run 2+3 combined limit figures from `results.tex` (decision 2): done

@@ -62,7 +62,8 @@ output already exists (the script skips existing outputs). Smoke-test once with 
    ENVSPEC="CHAIN=muon MODES=muon_pveto ERAS=2022EFG,2024 AN_HISTS=1 TAG_SUFFIX=_anhists" LOG=mu_ks \
      bash pocket_coffea/jobs/launch.sh run_lepton_bkg.sh
    ```
-7. **N3 per-path trigger efficiencies** and **N4 angular variables**: later, once their code exists (section 3).
+7. **Not yours any more:** N3 (per-path trigger efficiencies) and N4 (angular variables) are being run from Matt's
+   account since 2026-12-02 (MattDev `b3f72d0`, `jobs/run_an_figures.sh`). Skip them.
 
 Every `pmiss_poffline` rerun also keeps the lepton-visible MET-no-mu vs Δφ 2D (on by default). After jobs 1, 3 and 4,
 every period has it.
@@ -77,6 +78,7 @@ every period has it.
 | F | highPurity data/MC check on the Z skims | code not written |
 | G | Higgsino signal production | later (LHE xsec weight, ISR with N2, OSUv4 inputs) |
 | H | Extraction, cards, limits, EXO-08 example cards | Matt, after the above |
+| 7 | N3 per-path trigger efficiencies + N4 angular variables (`jobs/run_an_figures.sh`) | Matt's account, running since 2026-12-02 22:19 CST (cmslpc345) |
 | — | Lifetime-reweighting validation (small signal job) | Matt/Claude |
 
 Note on E (checked 2026-12-02, confirmed by Matt): the hit inputs `missing_hits_control/{data_v2,bkgmc_v2*}` used the old
@@ -93,8 +95,8 @@ untracked input changes, the inputs bundle is refreshed.
 |---|---|---|---|
 | N1 | P_veto KS histograms: probe pT for N_tp and N_tp,veto (OS and SS), tag-probe mass before pair cuts | `electron_pveto`, `muon_pveto`, `tau_mu_pveto`, `tau_ele_pveto` | **`08ca313`**, `DISAPPTRKS_PVETO_KS_HISTOGRAMS=1` (via `AN_HISTS=1`) |
 | N2 | Scaled-down E_T^miss: nominal and scaled-down MET-no-mu, for P_offline × P_trigger | `electron_pmiss_poffline`, `tau_pmiss_poffline` | **`08ca313`**, `DISAPPTRKS_SCALED_MET_HISTOGRAMS=1` (via `AN_HISTS=1`) |
-| N3 | Per-path and IsoTrk50-leg numerators | `met_trigger_efficiency` | `________` |
-| N4 | Basic selection without the angular cuts (category) | data + MC + signal | `________` |
+| N3 | Per-path numerators (the IsoTrk50 legs are not possible: no filter objects in NanoAOD) | `met_trigger_efficiency` | **`b3f72d0`**, `DISAPPTRKS_TRIGGER_PATH_HISTOGRAMS=1` (via `run_an_figures.sh`) |
+| N4 | Basic selection without the angular cuts (category) | data + MC + signal | **`b3f72d0`**, `DISAPPTRKS_ANGULAR_HISTOGRAMS=1` (via `run_an_figures.sh`) |
 
 ## 4. State of Matt's own runs (2026-12-02)
 
@@ -116,7 +118,7 @@ Decided 2026-12-02:
 Open:
 - Which representative periods for KS. Proposed: 2022 EFG and 2024, the largest pre- and post-BPix data sets
   (Run 2 showed two years).
-- Write the N3 and N4 flags (section 3). N1 and N2 are done (`08ca313`).
+- All four flags are written (N1/N2 `08ca313`, N3/N4 `b3f72d0`). Job 7 runs from Matt's account.
 
 ## Appendix: muon fiducial maps (job 2), for czheng's Claude
 
