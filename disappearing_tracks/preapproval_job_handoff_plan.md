@@ -6,9 +6,11 @@ fair-share priority.
 
 **How to run anything:** `pocket_coffea/jobs/README.md` in DisappTrks_Nano. It covers setup, the inputs bundle, smoke
 tests, running, delivery, and when to stop and ask.
-- Code: `OSU-CMS/DisappTrks_Nano`, branch `MattDev`, commit **`96cd35d`** or later (`git pull`). It adds the MC closure
-  skim (`ea7f6b7`) and the fake-closure counts (`96cd35d`) on top of the AN-figure flags (`08ca313`); everything after
-  `08ca313` is opt-in, so jobs 1-6 give identical outputs on either commit.
+- Code: `OSU-CMS/DisappTrks_Nano`, branch `MattDev`, commit **`6c86503`** or later (`git pull`; latest `3938c94`). On
+  top of the AN-figure flags (`08ca313`) it adds the MC closure skim (`ea7f6b7`), the fake-closure counts (`96cd35d`,
+  `6c86503`), the job-7 angular fixes (`1efc214`, `c6b162d`) and the lepton closure (`3938c94`). Everything after
+  `08ca313` is opt-in, so jobs 1-6 give identical outputs on any of these commits. Only MattDev is used: no other
+  branches.
 - Inputs bundle:
   `root://cmseos.fnal.gov//store/group/lpcdisapptrks/disapptrks_output/inputs/inputs_20261202.tar.gz`.
 
@@ -91,8 +93,8 @@ output already exists (the script skips existing outputs). Smoke-test once with 
    ENVSPEC="CHAIN=muon MODES=muon_pveto ERAS=2022EFG,2024 AN_HISTS=1 TAG_SUFFIX=_anhists" LOG=mu_ks \
      bash pocket_coffea/jobs/launch.sh run_lepton_bkg.sh
    ```
-7. **Not yours any more:** N3 (per-path trigger efficiencies) and N4 (angular variables) are being run from Matt's
-   account since 2026-12-02 (MattDev `b3f72d0`, `jobs/run_an_figures.sh`). Skip them.
+7. **Not yours:** N3 (per-path trigger efficiencies) and N4 (angular variables) run from Matt's account (a separate
+   Claude session, `jobs/run_an_figures.sh`). Skip them. Their status is in section 2.
 
 Every `pmiss_poffline` rerun also keeps the lepton-visible MET-no-mu vs Δφ 2D (on by default). After jobs 1, 3 and 4,
 every period has it.
@@ -101,15 +103,17 @@ every period has it.
 
 | Item | What | Status |
 |---|---|---|
-| A | Electron/muon P_veto with W3 counts, 2026 | Matt; finishing on cmslpc345 |
+| A | Electron/muon P_veto with W3 counts, 2026 | done 2026-12-02 (both outputs complete) |
 | D + E_calo figure | E_calo cutflow (muon-contamination check) and the E_calo data/simulation comparison | Matt |
 | E | Hit-systematics control region at the new dE/dx WP | not needed: v2 is final (decided 2026-12-02) |
 | F | highPurity data/MC check on the Z skims | code not written |
 | G | Higgsino signal production | later (LHE xsec weight, ISR with N2, OSUv4 inputs) |
 | H | Extraction, cards, limits, EXO-08 example cards | Matt, after the above |
 | — | MC closure skim, 2022 EFG half (7 jobs) | Matt's account (2026-12-03) |
-| — | Fake-track MC closure runs on the skims (SR-only method, AN truth definition) and the lepton MC closure | Matt's account; each period starts when its skim is delivered |
-| 7 | N3 per-path trigger efficiencies + N4 angular variables (`jobs/run_an_figures.sh`) | Matt's account, running since 2026-12-02 22:19 CST (cmslpc345) |
+| — | Fake-track MC closure runs on the skims (SR-only method, AN truth definition; `jobs/run_fake_closure.sh`, flag in `96cd35d`/`6c86503`) | Matt's account. DY Z->mumu control (from the merged DY Z skims) running since 2026-12-03 11:55 (cmslpc330); the basic selection, Z->ee and the non-DY Z contributors start per period when its skim is delivered |
+| — | Lepton MC closure (Run 2 relaxed selection; `jobs/run_lepton_closure.sh`, `DISAPPTRKS_LEPTON_MC_CLOSURE=1`, `3938c94`) | Matt runs it himself, all periods, after the skims are delivered. Code smoke-tested (9/9 modes) |
+| 7 | N3 per-path trigger efficiencies | done (data 2022-2026 + W->lnu MC 2022-2023); in the AN (Appendix C, `76a188f`) |
+| 7 | N4 angular variables (`jobs/run_an_figures.sh`) | Job-7 session. Data: 2024 done; 2025/2026 relaunched after the cmslpc345 reboot (~11:04 2026-12-03 killed 2025 at 78%). Signal and background MC rerun as `_v2` with the MET-trigger fix (`1efc214`). **Background MC waits for the colleague's 2023 D skim** (job 0), then runs on it (`MC_INPUT=closure_skim`, `c6b162d`) |
 | — | Lifetime-reweighting validation (small signal job) | Matt/Claude |
 
 Note on E (checked 2026-12-02, confirmed by Matt): the hit inputs `missing_hits_control/{data_v2,bkgmc_v2*}` used the old
@@ -152,6 +156,15 @@ Decided 2026-12-03:
   counts). The colleague runs it before jobs 3-6.
 - Closure "observed" fakes use the AN truth definition (no generator particle with pT > 10 GeV within dR < 0.1). Low
   pT-hat QCD is reported separately.
+- MET trigger in MC: the basic selection has no trigger cut. Data get the MET trigger OR from the JetMET preselection,
+  MC get nothing, so any MC basic-selection result needs `met_hlt` explicitly. Fixed in the N4 angular category
+  (`1efc214`; the old background-MC/signal angular outputs are wrong and are rerun as `_v2`) and in the fake-closure
+  categories (`6c86503`).
+- Lepton closure follows Run 2: track pT > 35 GeV for electrons and muons (tau stays at 55); no event jet cuts (track-jet
+  dR > 0.5 and the jet veto map stay); no missing-outer-hits requirement in the T&P P_veto or the observed tracks; P_offline
+  without the jet-MET dphi cut (`--phi-cut -1`); no single-lepton trigger-efficiency division; MC hit-drop correction on;
+  N_ctrl read weighted. Matt runs it, not the colleague.
+- The job-7 background-MC `_v2` rerun uses the 2023 D closure skim, so it starts when the colleague delivers 2023 D.
 
 Open:
 - Which representative periods for KS. Proposed: 2022 EFG and 2024, the largest pre- and post-BPix data sets
