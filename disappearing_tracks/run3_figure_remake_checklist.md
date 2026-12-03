@@ -69,7 +69,9 @@ early-December nobackup reboot first.
 
 ### Phase 2: existing modes and outputs (no code changes)
 
-- [ ] Fiducial maps, all periods (Run 2 Figs. 9–12; extends `fig:fiducialMaps2022F`).
+- [x] Fiducial maps, all periods (Run 2 Figs. 9–12; extends `fig:fiducialMaps2022F`). Muon part DONE
+  2026-12-02 (AN `e9ddf6e`): czheng's uploaded originals verified (all six periods identical to the EOS v2 maps);
+  main-text 2023 C muon example switched to the v2 map.
   Electron part DONE 2026-12-02: Appendix G (`fiducialMapsAllPeriods.tex`, AN `a1b9e84`,
   pushed); production v2 maps rebuilt exactly (hot spots identical) and plotted with
   LPC `claude_scratch/fiducial_all/plot_fiducial_an.py`. Muon 2023 C production v2
