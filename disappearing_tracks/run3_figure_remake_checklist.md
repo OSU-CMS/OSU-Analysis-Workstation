@@ -151,9 +151,12 @@ early-December nobackup reboot first.
   (today only for events in the disappearing-track categories), and plot reweighted vs.
   generated samples for 2–3 lifetime pairs with the Run 3 MadGraph signal. Replaces the
   Run 2 images in `fig:lifetimeReweighting` (Run 2 Fig. 2).
-- [ ] Per-path trigger efficiencies, all periods: per-path and IsoTrk50-leg numerators
+- [x] Per-path trigger efficiencies, all periods: per-path and IsoTrk50-leg numerators
   in `met_trigger_efficiency` mode (today it stores only the OR). Extends
   `fig:mainPathEfficiency`, `fig:pathEfficienciesPart1-4` (Run 2 Figs. 67–71).
+  **2026-12-02: code done** (MattDev `b3f72d0`, `jobs/run_an_figures.sh`); running from Matt's account
+  (cmslpc345, tmux `job7-trig` / `job7-ang`, worktree `claude_scratch/dtn_cutflow_wt`). In the AN 2026-12-03 (Appendix C, AN `76a188f`): 15 paths, data per year +
+  W→ℓν 2022–23; the MET105_IsoTrk50 legs stay from the 2022–23 measurement (no filter objects in NanoAOD).
 
 On hold (decision 4):
 
@@ -162,8 +165,6 @@ On hold (decision 4):
 
 ### Phase 4: results and AN updates
 
-  **2026-12-02: code done** (MattDev `b3f72d0`, `jobs/run_an_figures.sh`); running from Matt's account
-  (cmslpc345, tmux `job7-trig` / `job7-ang`, worktree `claude_scratch/dtn_cutflow_wt`). Plots and AN still to do.
 - [ ] Limits: full Run 3 rerun after the remaining jet ID items (2023 D signal, cards,
   combine). Replaces the `*_20223` plots in `results.tex` (Run 2 Figs. 55–61).
 - [x] Remove the Run 2+3 combined limit figures from `results.tex` (decision 2): done
