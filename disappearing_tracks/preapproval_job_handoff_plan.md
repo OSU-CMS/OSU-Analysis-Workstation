@@ -1,12 +1,14 @@
 # Disappearing tracks: jobs for a second LPC account
 
-Updated 2026-12-02. This is the one job plan for the colleague running jobs on Matt's behalf. It merges the
+Updated 2026-12-03. This is the one job plan for the colleague running jobs on Matt's behalf. It merges the
 pre-approval compute plan and the AN-figure job plan. The goal is more condor slots: each LPC user has their own
 fair-share priority.
 
 **How to run anything:** `pocket_coffea/jobs/README.md` in DisappTrks_Nano. It covers setup, the inputs bundle, smoke
 tests, running, delivery, and when to stop and ask.
-- Code: `OSU-CMS/DisappTrks_Nano`, branch `MattDev`, commit **`08ca313`** (adds the AN-figure histogram flags, N1/N2).
+- Code: `OSU-CMS/DisappTrks_Nano`, branch `MattDev`, commit **`96cd35d`** or later (`git pull`). It adds the MC closure
+  skim (`ea7f6b7`) and the fake-closure counts (`96cd35d`) on top of the AN-figure flags (`08ca313`); everything after
+  `08ca313` is opt-in, so jobs 1-6 give identical outputs on either commit.
 - Inputs bundle:
   `root://cmseos.fnal.gov//store/group/lpcdisapptrks/disapptrks_output/inputs/inputs_20261202.tar.gz`.
 
@@ -14,7 +16,34 @@ tests, running, delivery, and when to stop and ask.
 
 ## 1. Your jobs, in order
 
-### Now
+### First: background-MC closure skim, your half (top priority, added 2026-12-03)
+
+0. **MC closure skim for 2022 CD, 2023 C and 2023 D** (21 jobs, one per period and sample group). Matt's account runs
+   2022 EFG, the other half. The skim feeds the MC closure tests of the fake-track estimate (most important) and of
+   the lepton backgrounds. Needs MattDev commit **`ea7f6b7`** or later (`git pull`). No new inputs bundle: the background-MC dataset
+   lists are tracked in git.
+   ```bash
+   # smoke test first: one file per dataset of one group, a few minutes, must end with exit=0 and COMPLETE
+   ENVSPEC="JOBS=2023D|MC_Diboson SMOKE=1" LOG=smoke_mcskim bash pocket_coffea/jobs/launch.sh run_mc_closure_skim.sh
+   # then, in this order (the fake-track closure needs the first groups most):
+   ENVSPEC="JOBS=2023D|MC_Zto2Nu,2023D|MC_TT,2023D|MC_WtoLNu,2023D|MC_QCD,2023D|MC_SingleTop,2023D|MC_Diboson,2023D|MC_DYto2L" \
+     LOG=mcskim_2023D bash pocket_coffea/jobs/launch.sh run_mc_closure_skim.sh
+   ENVSPEC="JOBS=2022CD|MC_Zto2Nu,2022CD|MC_TT,2022CD|MC_WtoLNu,2022CD|MC_QCD,2022CD|MC_SingleTop,2022CD|MC_Diboson,2022CD|MC_DYto2L" \
+     LOG=mcskim_2022CD bash pocket_coffea/jobs/launch.sh run_mc_closure_skim.sh
+   ENVSPEC="JOBS=2023C|MC_Zto2Nu,2023C|MC_TT,2023C|MC_WtoLNu,2023C|MC_QCD,2023C|MC_SingleTop,2023C|MC_Diboson,2023C|MC_DYto2L" \
+     LOG=mcskim_2023C bash pocket_coffea/jobs/launch.sh run_mc_closure_skim.sh
+   ```
+   Run the three chains in parallel (separate tmux sessions, launched at least 120 s apart). The smoke output is
+   tagged `smoke_<your username>`; delete its `analysis_output/<era>/mc_closure_skim/*_smoke_*` directory and its EOS
+   directory `skims/<era>/mc_closure_smoke_<username>/` afterwards (both yours). Skimmed ROOT files go straight to
+   `skims/<era>/mc_closure_v1/<group>/` on group EOS. After each job, deliver its bookkeeping (the skim definition is
+   the important file) with `push_output.sh analysis_output/<era>/mc_closure_skim/<group>_v1`. A job that
+   reports `REFUSE` (its EOS directory exists from an earlier attempt) needs Matt; don't delete it yourself.
+   The group EOS area is ~94% full; the whole skim (both halves) is ~3.5 TB of the ~6 TB free.
+
+### Then
+
+If job 1 is already running when you read this, let it finish, then start job 0.
 
 1. **Muon `pmiss_poffline`, 2023 D, 2024, 2025, 2026** (pre-approval C, muon part). 4 full-NanoAOD jobs, several
    hours each.
@@ -78,6 +107,8 @@ every period has it.
 | F | highPurity data/MC check on the Z skims | code not written |
 | G | Higgsino signal production | later (LHE xsec weight, ISR with N2, OSUv4 inputs) |
 | H | Extraction, cards, limits, EXO-08 example cards | Matt, after the above |
+| — | MC closure skim, 2022 EFG half (7 jobs) | Matt's account (2026-12-03) |
+| — | Fake-track MC closure runs on the skims (SR-only method, AN truth definition) and the lepton MC closure | Matt's account; each period starts when its skim is delivered |
 | 7 | N3 per-path trigger efficiencies + N4 angular variables (`jobs/run_an_figures.sh`) | Matt's account, running since 2026-12-02 22:19 CST (cmslpc345) |
 | — | Lifetime-reweighting validation (small signal job) | Matt/Claude |
 
@@ -114,6 +145,13 @@ Decided 2026-12-02:
 - E is not rerun.
 - Muon fiducial maps in the AN are the production `v2` maps, from czheng's original outputs.
 - P_veto KS for representative periods; all seven only if time allows.
+
+Decided 2026-12-03:
+- The MC closure tests come first: the fake-track closure is the most important item, then the lepton closure.
+- One background-MC skim serves both. Split by period: Matt 2022 EFG, colleague 2022 CD + 2023 C + 2023 D (equal file
+  counts). The colleague runs it before jobs 3-6.
+- Closure "observed" fakes use the AN truth definition (no generator particle with pT > 10 GeV within dR < 0.1). Low
+  pT-hat QCD is reported separately.
 
 Open:
 - Which representative periods for KS. Proposed: 2022 EFG and 2024, the largest pre- and post-BPix data sets
