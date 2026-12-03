@@ -6,9 +6,9 @@ fair-share priority.
 
 **How to run anything:** `pocket_coffea/jobs/README.md` in DisappTrks_Nano. It covers setup, the inputs bundle, smoke
 tests, running, delivery, and when to stop and ask.
-- Code: `OSU-CMS/DisappTrks_Nano`, branch `MattDev`, commit **`6c86503`** or later (`git pull`; latest `3938c94`). On
+- Code: `OSU-CMS/DisappTrks_Nano`, branch `MattDev`, commit **`e8e7af0`** or later (`git pull`). Job 0 needs `e8e7af0`. On
   top of the AN-figure flags (`08ca313`) it adds the MC closure skim (`ea7f6b7`), the fake-closure counts (`96cd35d`,
-  `6c86503`), the job-7 angular fixes (`1efc214`, `c6b162d`) and the lepton closure (`3938c94`). Everything after
+  `6c86503`), the job-7 angular fixes (`1efc214`, `c6b162d`), the lepton closure (`3938c94`) and the skim run options (`e8e7af0`). Everything after
   `08ca313` is opt-in, so jobs 1-6 give identical outputs on any of these commits. Only MattDev is used: no other
   branches.
 - Inputs bundle:
@@ -22,7 +22,7 @@ tests, running, delivery, and when to stop and ask.
 
 0. **MC closure skim for 2022 CD, 2023 C and 2023 D** (21 jobs, one per period and sample group). Matt's account runs
    2022 EFG, the other half. The skim feeds the MC closure tests of the fake-track estimate (most important) and of
-   the lepton backgrounds. Needs MattDev commit **`ea7f6b7`** or later (`git pull`). No new inputs bundle: the background-MC dataset
+   the lepton backgrounds. Needs MattDev commit **`e8e7af0`** or later (`git pull`): `e8e7af0` gives the skim its own run options (50k-event chunks, 6 GB workers). With older commits the high-HT Z->nunu jobs fail (workers run out of memory). No new inputs bundle: the background-MC dataset
    lists are tracked in git.
    ```bash
    # smoke test first: one file per dataset of one group, a few minutes, must end with exit=0 and COMPLETE
