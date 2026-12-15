@@ -74,8 +74,10 @@ refused.
 
 ## Open items
 
-- **Which T3 account** the key goes in: a new service account from the T3 admins, or
-  the existing shared `milliqan` account (only with its owners' agreement).
+- **T3 account**: the shared `milliqan` account for now (`T3_USER` in `config.sh`); a
+  dedicated service account may replace it later. Migrating means: create the
+  account, give it read access to the `T3_MOUNTS` paths, move the `authorized_keys`
+  line to it, change `T3_USER`, and rerun `provision/50_t3_mounts.sh`.
 - **A fixed IP for the workstation**: it currently gets `128.146.33.105` by DHCP, and
   the T3-side key restriction depends on it. Ask ASC for a reservation.
 - **Puppet**: whether it manages `/etc/profile.d`, `/etc/systemd/system`, or `/opt`.
