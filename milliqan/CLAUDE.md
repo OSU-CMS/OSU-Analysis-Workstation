@@ -4,49 +4,45 @@
 
 ## Getting started
 
-milliQan analysis work runs on the **OSU T3 cluster** (`T3_US_OSU`), not the FNAL
-LPC -- this is the one thing in this workspace that doesn't follow the LPC-based
-pattern the other analyses use, so don't assume `lpc-remote-session`/EOS/CRAB-on-LPC
-conventions apply here.
+milliQan analysis work happens on the **shared milliqan workstation**
+(`ascphy-nc267985`, reached through the ASC jump host), which reads data from the
+**OSU T3 cluster** (`T3_US_OSU`) -- not the FNAL LPC, so don't assume
+`lpc-remote-session`/EOS/CRAB-on-LPC conventions apply here. Data and results stay on
+the workstation and the T3, never on personal laptops.
 
-New to this analysis? Just ask Claude in plain language, e.g. "connect me to the OSU
-T3 cluster" or "help me set up SSH key access to cms-t3" -- this triggers the
-`osu-t3-remote-session` skill (`.claude/skills/osu-t3-remote-session/`), which covers:
+New students: follow `workstation/STUDENT_GUIDE.md` to get access, log in (terminal or
+VS Code Remote-SSH), and start Claude *on the workstation* from
+`~/OSU-Analysis-Workstation/milliqan`. From there, ask in plain language:
 
-- Checking (not establishing) the OSU VPN connection -- required off-campus, via
-  Cisco Secure Client/AnyConnect; connecting it is always the user's own action
-- SSH login mechanics (`cms-t3.mps.ohio-state.edu` for analysis work vs.
-  `cmshead.mps.ohio-state.edu` for account admin only)
-- One-time SSH key setup so you're not typing a password on every connection
-- Storage areas, HTCondor batch submission, and CMSSW/CRAB environment setup
+1. "set up my milliqanOffline working area" -- `milliqan-t3-working-area-setup` creates
+   (or verifies, without touching) `~/MilliqanWorkstation/milliqanOffline`.
+2. "walk me through the milliqan analysis tutorial" -- `milliqan-uproot-tutorial`, a
+   staged, hands-on walkthrough of the uproot-based framework on real v36 beam skims
+   (opening files, per-pulse vs. per-event cuts, hist/matplotlib and PyROOT histograms,
+   the milliqanCuts/Scheduler/Processor/Plotter framework, beam muons vs. cosmics).
+   Each stage's script is saved to `~/MilliqanWorkstation/tutorial/`.
 
-Prerequisite Claude can't help with: an actual OSU T3 account. That's created by the
-cluster admins (see the analysis maintainer/group), not something this workspace can
-provision.
+`milliqan-workstation-session` covers working there day to day: paths (home, scratch,
+read-only `/t3data`), the shared Python env (`mqpython`/`mqenv`), tmux and Kerberos
+tickets for long jobs, and per-user limits. Machine setup and admin notes are in
+`workstation/README.md`.
 
-Once you have cluster access, ask Claude to set up your working area (e.g. "set up my
-milliqanOffline working area" or "clone milliqanOffline for me") -- this triggers the
-`milliqan-t3-working-area-setup` skill, which creates the standardized
-`~/scratch0/MilliqanWorkstation/milliqanOffline` checkout on `cms-t3` (or verifies one
-that's already there, without touching it).
-
-With the working area and conda env in place, ask Claude for the tutorial (e.g. "walk
-me through the milliqan analysis tutorial") -- this triggers the
-`milliqan-uproot-tutorial` skill, a staged, hands-on walkthrough of the uproot-based
-framework on real v36 beam skims: opening files, per-pulse vs. per-event cuts,
-histograms (hist/matplotlib and PyROOT), the milliqanCuts/Scheduler/Processor/Plotter
-framework, and separating beam muons from cosmics. Each stage's script is saved to
-`~/scratch0/MilliqanWorkstation/tutorial/` so you can rerun and adapt it afterward.
+Working directly on `cms-t3` (e.g. HTCondor submission, which isn't wired up from the
+workstation yet) is covered by `osu-t3-remote-session`; that needs your own OSU T3
+account, created by the cluster admins.
 
 ## Active repos
 
-| Repo | Kind | OSU T3 work area |
+| Repo | Kind | Work area |
 | --- | --- | --- |
-| [milliqanOffline](https://github.com/milliQan-sw/milliqanOffline) | Analysis framework: Python (PyROOT-based core classes) + some standalone ROOT/C++ macros for skims, not CMSSW-based | Standardized layout: `~/scratch0/MilliqanWorkstation/milliqanOffline` on `cms-t3` -- see the `milliqan-t3-working-area-setup` skill to create/verify it. |
+| [milliqanOffline](https://github.com/milliQan-sw/milliqanOffline) | Analysis framework: Python (PyROOT-based core classes) + some standalone ROOT/C++ macros for skims, not CMSSW-based | Standardized layout: `~/MilliqanWorkstation/milliqanOffline` on the workstation (`~/scratch0/MilliqanWorkstation/milliqanOffline` on `cms-t3`) -- see the `milliqan-t3-working-area-setup` skill to create/verify it. |
 
 **Python analysis environment**: `Run3Detector/analysis/` (the uproot-based tutorial
 and most of `backgroundEstimation/`, `goodRunTools/`, etc.) needs a modern Python
-stack (`uproot`/`awkward`/`hist`) the T3's system Python (3.6.8) can't provide. Set up
+stack (`uproot`/`awkward`/`hist`). **On the workstation** it's a shared, admin-installed
+env at `/opt/milliqan` (`mqpython`/`mqenv`; spec and exact versions in
+`workstation/environment.yml` and `environment.lock.txt`) -- nothing to install per
+user. **On `cms-t3`**, whose system Python (3.6.8) can't provide it, it's set up
 via the `milliqan-t3-working-area-setup` skill, which installs a user-space
 Miniforge conda environment at `~/scratch0/MilliqanWorkstation/miniforge3` (env name
 `milliqan`) -- no admin involvement needed. (Singularity 3.5.3 is actually installed

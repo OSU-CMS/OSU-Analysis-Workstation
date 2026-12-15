@@ -18,10 +18,21 @@ if [[ ! -x $conda ]]; then
     mkdir -p "$ENV_ROOT"
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
-    base="https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-$(uname -m).sh"
-    wget -q -O "$tmp/miniforge.sh" "$base"
-    wget -q -O "$tmp/miniforge.sh.sha256" "$base.sha256"
-    expected=$(awk '{print $1}' "$tmp/miniforge.sh.sha256")
+    # Miniforge releases don't ship .sha256 files; GitHub's release API gives each
+    # asset's SHA-256, and naming the exact release keeps installer and checksum matched.
+    asset="Miniforge3-Linux-$(uname -m).sh"
+    release=$(wget -nv -O - https://api.github.com/repos/conda-forge/miniforge/releases/latest) \
+        || die "could not query GitHub for the latest Miniforge release"
+    read -r tag url expected < <(python3 -c '
+import json, sys
+release = json.load(sys.stdin)
+for a in release["assets"]:
+    if a["name"] == sys.argv[1] and (a.get("digest") or "").startswith("sha256:"):
+        print(release["tag_name"], a["browser_download_url"], a["digest"][len("sha256:"):])
+' "$asset" <<<"$release") || true
+    [[ -n ${expected:-} ]] || die "no $asset with a SHA-256 digest in the latest Miniforge release"
+    log "Miniforge $tag"
+    wget -nv -O "$tmp/miniforge.sh" "$url" || die "Miniforge download failed (see wget's message above)"
     actual=$(sha256sum "$tmp/miniforge.sh" | awk '{print $1}')
     [[ $expected == "$actual" ]] || die "Miniforge installer checksum mismatch"
     bash "$tmp/miniforge.sh" -b -p "$ENV_ROOT/miniforge3"
@@ -38,6 +49,24 @@ elif $update; then
 else
     log "Env $ENV_NAME already exists (use --update to sync it with environment.yml)"
 fi
+
+# Exact record of what's installed (every package's URL + md5), since environment.yml
+# pins only a few versions. Rebuild an identical env with
+#   conda create -n <name> --file environment.lock.txt
+# A previous lock that differs is kept with its date, so changes can be diffed.
+lock="$ENV_ROOT/environment.lock.txt"
+new_lock=$(mktemp)
+"$conda" list -n "$ENV_NAME" --explicit --md5 > "$new_lock"
+if [[ -f $lock ]] && ! cmp -s "$lock" "$new_lock"; then
+    old="$ENV_ROOT/environment.lock.$(date -r "$lock" +%F).txt"
+    mv "$lock" "$old"
+    log "Env changed -- previous lock kept as $old (diff it against $lock)"
+fi
+mv "$new_lock" "$lock"
+# Copy next to these scripts so it can be committed to the repo alongside environment.yml.
+cp "$lock" "$WS_DIR/environment.lock.txt"
+[[ -n ${SUDO_USER:-} ]] && chown "$SUDO_USER" "$WS_DIR/environment.lock.txt"
+log "Lock file: $lock (copy in $WS_DIR/environment.lock.txt)"
 
 log "Permissions: readable by everyone, writable by root only"
 chown -R root:root "$ENV_ROOT"

@@ -1,18 +1,52 @@
 ---
 name: milliqan-t3-working-area-setup
-description: Create (or verify) the standardized milliqanOffline working area on the OSU T3 cluster -- ~/scratch0/MilliqanWorkstation/milliqanOffline -- for a new or existing user. Use whenever a task needs the milliqanOffline checkout to actually exist on cms-t3 and it isn't confirmed to be there yet, e.g. a first-time analysis setup or "clone milliqanOffline for me." Builds on osu-t3-remote-session for the VPN/SSH mechanics -- use that skill first/alongside this one, don't duplicate its login checks here.
+description: Create (or verify) the standardized milliqanOffline working area for a new or existing user -- by default ~/MilliqanWorkstation/milliqanOffline on the milliqan workstation (ascphy-nc267985), or ~/scratch0/MilliqanWorkstation/milliqanOffline when working directly on cms-t3. Use whenever a task needs the milliqanOffline checkout to actually exist and it isn't confirmed to be there yet, e.g. a first-time analysis setup or "clone milliqanOffline for me." On the workstation, see milliqan-workstation-session for paths and the shared env; on cms-t3, builds on osu-t3-remote-session for the VPN/SSH mechanics.
 ---
 
-# milliQan T3 Working-Area Setup
+# milliQan Working-Area Setup
 
-Standardizes where the `milliqanOffline` checkout lives on the OSU T3 so every
-contributor's working area is in the same place, the way
+Standardizes where the `milliqanOffline` checkout lives so every contributor's working
+area is in the same place, the way
 `disapptrks-lpc-working-area-setup` standardizes CMSSW release areas on the LPC. This
 skill only handles creating/locating the directory and the clone -- see
 `osu-t3-remote-session` for VPN/SSH login mechanics and
 `milliqan/CLAUDE.md`'s Active repos table for what the repo actually contains.
 
-## Standard layout
+## On the milliqan workstation (default)
+
+Students work on the shared workstation (see `milliqan-workstation-session`); Claude
+runs there too, so these commands are local.
+
+```text
+~/MilliqanWorkstation/
+  milliqanOffline/
+  tutorial/            <- created by milliqan-uproot-tutorial
+```
+
+Home is the right base here (Kerberos NFS, 100 GB, backed up) -- unlike cms-t3, where
+home is ~1 GB. Large job output goes to `$MQ_SCRATCH` instead, not into the checkout.
+
+1. **Check what's already there** -- if `~/MilliqanWorkstation/milliqanOffline/.git`
+   exists, don't re-clone or touch it; report its branch and `git status` instead:
+   ```bash
+   ls -la ~/MilliqanWorkstation/milliqanOffline 2>/dev/null
+   ```
+2. **Clone** (only if nothing is there), from the same public GitHub mirror as on
+   cms-t3 (see below for why not CERN GitLab):
+   ```bash
+   mkdir -p ~/MilliqanWorkstation
+   git clone https://github.com/milliQan-sw/milliqanOffline.git ~/MilliqanWorkstation/milliqanOffline
+   git -C ~/MilliqanWorkstation/milliqanOffline status
+   ```
+3. **No Python setup step.** The analysis env is installed once for everyone at
+   `/opt/milliqan` (`mqpython`, `mqenv`) -- don't install Miniforge into the student's
+   home here. Confirm it's visible with `mqpython --version`.
+
+Everything below this point applies only when working directly on cms-t3.
+
+## On cms-t3 (only when working there directly)
+
+### Standard layout
 
 ```text
 ~/scratch0/MilliqanWorkstation/
@@ -25,7 +59,7 @@ than directly under `~/scratch0/`, mirroring the disappearing_tracks
 `AnalysisWorkstation/` convention, so other tooling can share that scratch area
 without colliding with this analysis's own files.
 
-## Setup steps
+### Setup steps
 
 Assumes VPN is connected and `cms-t3` is reachable -- confirm via
 `osu-t3-remote-session` first if that hasn't already been checked this session.
@@ -71,7 +105,7 @@ Assumes VPN is connected and `cms-t3` is reachable -- confirm via
    `singularity exec docker://...`) is worth reconsidering later if the conda
    approach becomes hard to maintain.
 
-## Python environment: Miniforge + pinned packages
+### Python environment: Miniforge + pinned packages
 
 Standard layout, alongside the working area:
 
@@ -149,7 +183,7 @@ Standard layout, alongside the working area:
    `numpy 1.26.4`, `pandas 3.0.6`, `hist 2.12.0`, `matplotlib 3.10.9`,
    `awkward_pandas 2023.8.0`.
 
-## Adding PyROOT
+### Adding PyROOT
 
 Several tutorial/framework cells (`TH1F`, `TCanvas`, and the `milliqanProcessor`/
 `milliqanPlotter` classes themselves) need PyROOT, which the packages above don't
@@ -169,7 +203,7 @@ runtime. It didn't block basic histogram usage in testing, but if a cell fails
 specifically while JIT-compiling custom C++ (`gInterpreter.Declare(...)`), this
 warning is the first thing to revisit.
 
-## Gotchas
+### Gotchas
 
 - **Don't re-clone over an existing checkout.** If `milliqanOffline/` already exists
   with local changes or a non-default branch checked out, that's likely someone's

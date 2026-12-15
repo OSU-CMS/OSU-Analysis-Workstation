@@ -2,11 +2,13 @@
 # Site settings for the milliqan analysis workstation. Sourced by every script in
 # provision/ and onboard/ -- edit here, not in the scripts.
 
-# Unix group every student account belongs to; owns read access to the shared env.
-MQ_GROUP="milliqan"
+# AD group every student account belongs to (managed by ASC, not created here).
+MQ_GROUP="phy-hill-group"
 
-# Per-student work area (large partition), one directory per user: /work/<user>.
-WORK_ROOT="/work"
+# Shared scratch on the local /var volume (~200 GB), one directory per user, created
+# at login: /var/scratch/<user>. Not backed up, unlike the NFS home directories, but
+# unaffected by Kerberos ticket expiry -- the place for long-running job output.
+WORK_ROOT="/var/scratch"
 
 # Shared, read-only Python/ROOT environment (Miniforge install + "milliqan" env).
 ENV_ROOT="/opt/milliqan"
