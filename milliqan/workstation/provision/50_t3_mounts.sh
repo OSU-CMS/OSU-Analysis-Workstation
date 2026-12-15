@@ -2,7 +2,7 @@
 # Read-only sshfs mounts of the T3 data areas in config.sh's T3_MOUNTS, as
 # systemd automounts: each mounts on first access and comes back after a reboot
 # or dropped connection. Mounted by root with the key from 40_t3_key.sh, and
-# visible (read-only) to every user.
+# readable only by $MQ_GROUP (enforced by $MOUNT_ROOT's permissions).
 
 # shellcheck source=../lib.sh
 source "$(dirname "$0")/../lib.sh"
@@ -20,6 +20,13 @@ if ! echo "ls $first" | sftp -b - -o "IdentityFile=$T3_KEY" -o "UserKnownHostsFi
         -o StrictHostKeyChecking=yes -o BatchMode=yes "$T3_USER@$T3_HOST" >/dev/null; then
     die "sftp check failed -- is the authorized_keys line from 40_t3_key.sh installed for $T3_USER, and does $first exist and is it readable by that account?"
 fi
+
+log "Access to $MOUNT_ROOT: $MQ_GROUP only"
+# allow_other makes the mounts visible to all users and sshfs does no permission
+# checks of its own, so the 750 on the top directory is what keeps other accounts out.
+mkdir -p "$MOUNT_ROOT"
+chown root:"$MQ_GROUP" "$MOUNT_ROOT"
+chmod 750 "$MOUNT_ROOT"
 
 changed=false
 for remote in "${T3_MOUNTS[@]}"; do

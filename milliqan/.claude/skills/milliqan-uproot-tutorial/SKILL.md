@@ -1,16 +1,23 @@
 ---
 name: milliqan-uproot-tutorial
-description: Run an interactive, Claude-guided walkthrough of the milliqanOffline uproot-based analysis framework for a new user -- opening a file, selecting branches, making cuts, drawing histograms (hist/matplotlib and PyROOT), and running the full milliqanCuts/Scheduler/Processor/Plotter framework to separate beam muons from cosmics (beamOn vs. beamOff). Use when a new user wants to learn the analysis framework hands-on, or asks for "the tutorial" / "a walkthrough" / "an onboarding session" for milliqanOffline. Assumes cluster access and the working area/conda env already exist -- see osu-t3-remote-session and milliqan-t3-working-area-setup and run those first if they aren't done yet; don't duplicate their setup steps here.
+description: Run an interactive, Claude-guided walkthrough of the milliqanOffline uproot-based analysis framework for a new user -- opening a file, selecting branches, making cuts, drawing histograms (hist/matplotlib and PyROOT), and running the full milliqanCuts/Scheduler/Processor/Plotter framework to separate beam muons from cosmics (beamOn vs. beamOff). Use when a new user wants to learn the analysis framework hands-on, or asks for "the tutorial" / "a walkthrough" / "an onboarding session" for milliqanOffline. Runs on the milliqan workstation (ascphy-nc267985) against the read-only /t3data mounts; assumes the student can log in there and has a working area -- see milliqan-workstation-session and milliqan-t3-working-area-setup and run those first if needed; don't duplicate their setup steps here.
 ---
 
 # milliQan Uproot Tutorial (Interactive Walkthrough)
 
 A live, staged walkthrough of `milliqanOffline`'s Python analysis stack, adapted from
 the repo's own `Run3Detector/analysis/tutorial/MilliQanUprootTutorial2024.ipynb` but
-run stage-by-stage over SSH against real data rather than read from the notebook.
-Built from a session that actually validated every stage below end-to-end -- the
-"expected output" in each stage is real, not illustrative, so use it to sanity-check
-the new user's environment rather than assuming it's approximately right.
+run stage-by-stage on the milliqan workstation against real data rather than read from
+the notebook. Built from a session that actually validated every stage below
+end-to-end -- the "expected output" in each stage is real, not illustrative, so use it
+to sanity-check the new user's environment rather than assuming it's approximately
+right.
+
+**Not yet re-validated on the workstation.** The expected numbers were recorded on
+cms-t3 (2026-09-29/30) with numpy 1.26 / pandas 2.2; the workstation env has numpy
+2.4.6 / pandas 3.1.2 (same pinned uproot 5.5.1 / awkward 2.7.1). Counts should not
+change, but the first full run there is the check: if a number differs, say so and
+note it here rather than glossing over it.
 
 ## How to run this
 
@@ -21,7 +28,7 @@ the new user's environment rather than assuming it's approximately right.
   have something to rerun/modify afterward instead of it only existing in your
   scratch files:
   ```text
-  ~/scratch0/MilliqanWorkstation/tutorial/
+  ~/MilliqanWorkstation/tutorial/
     01_open_file.py
     02_branches_and_cuts.py
     03_histograms.py
@@ -41,21 +48,23 @@ the new user's environment rather than assuming it's approximately right.
 - **Show them how to run the scripts themselves** (see "Running the scripts on your
   own" below): after Stage 1, when the first file exists, run it once in front of them
   using the exact command they'd type, and go through the full section at wrap-up.
-- **Quoting**: `cms-t3`'s default shell is tcsh, not bash -- write scripts to a local
-  file, `scp` them over, then run with the env's python by full path (see
-  `osu-t3-remote-session`'s and `milliqan-t3-working-area-setup`'s Gotchas for the
-  quoting patterns that survive tcsh). Don't try to inline multi-line Python via `ssh
-  host bash -c '"..."'` -- write a file instead, it's more reliable.
+- **Where it runs**: locally on the workstation -- write each stage's script into the
+  tutorial directory and run it with `mqpython` (no ssh wrappers, bash shell). If
+  Claude isn't running on the workstation, don't pull data to wherever it is; see
+  `milliqan-workstation-session`. Check the data is reachable before Stage 1
+  (`ls /t3data/t3data/abyss/users/mjoyce/MilliQan_skims/beamOn/`); if the mount is down, stop
+  and tell the student rather than copying files in.
 - **The example data**: use the v36 beam skim
-  `/abyss/users/mjoyce/MilliQan_skims/beamOn/MilliQan_Run1500_v36_beam_beamOn_medium.root`
+  `/t3data/abyss/users/mjoyce/MilliQan_skims/beamOn/MilliQan_Run1500_v36_beam_beamOn_medium.root`
   (171,341 events) throughout; its beam-off counterpart for Stage 7 is in
-  `/abyss/users/mjoyce/MilliQan_skims/beamOff/`. Both directories hold Run1000-2200
-  blocks (11 beamOn files, 12 beamOff). The "RunNNNN" in a filename is a *block* of
-  runs (Run1500 holds runs from ~1468 on), not one run -- use the `runNumber` branch
-  for per-run bookkeeping. The original notebook's v35 `tight` skim
+  `/t3data/abyss/users/mjoyce/MilliQan_skims/beamOff/`. Both directories hold
+  Run1000-2200 blocks (11 beamOn files, 12 beamOff). The "RunNNNN" in a filename is a
+  *block* of runs (Run1500 holds runs from ~1468 on), not one run -- use the
+  `runNumber` branch for per-run bookkeeping. The original notebook's v35 `tight` skim
   (`/abyss/users/mcarrigan/milliqan/skims/beamMuon/MilliQan_Run1500_v35_beam_beamOn_tight.root`,
-  11,800 events) still exists, but every expected number below is for v36 -- the two
-  versions differ (see "v35 vs v36" below).
+  11,800 events; on cms-t3 only, not mounted on the workstation) still exists, but
+  every expected number below is for v36 -- the two versions differ (see "v35 vs v36"
+  below).
 - **v35 vs v36** -- worth mentioning when numbers come up, all confirmed 2026-09-29:
   - v36 `medium` skims are much looser than v35 `tight`: ~14x the events, fewer and
     smaller pulses per event, far fewer events crossing all four layers.
@@ -68,15 +77,14 @@ the new user's environment rather than assuming it's approximately right.
     `goodRun*` are filled in v36 (empty in v35), `beamInFill` is filled in v35 only.
     The per-event `beamOn` flag is True for only ~41-44% of events in *both*
     versions' beamOn skims -- the filename, not that branch, defines the skim.
-- **The environment**: `~/scratch0/MilliqanWorkstation/miniforge3/envs/milliqan/bin/python3`
-  -- call it by full path, don't rely on `conda activate` (see
-  `milliqan-t3-working-area-setup`).
+- **The environment**: the shared env, via `mqpython script.py` (or `mqenv` to
+  activate it in the shell) -- see `milliqan-workstation-session`. Nothing to install.
 
 ## Stage 1: Opening a file with uproot
 
 ```python
 import uproot
-path = "/abyss/users/mjoyce/MilliQan_skims/beamOn/MilliQan_Run1500_v36_beam_beamOn_medium.root"
+path = "/t3data/abyss/users/mjoyce/MilliQan_skims/beamOn/MilliQan_Run1500_v36_beam_beamOn_medium.root"
 upfile = uproot.open(path)
 uptree = upfile["t"]
 uptree.show()       # all branches, types, interpretations
@@ -147,7 +155,7 @@ print(h1.sum())            # 589649.0 with the Stage 2 selection above
 print(h1.sum(flow=True))   # 1111483.0 -- all filled pulses
 
 import matplotlib
-matplotlib.use("Agg")      # no display on a headless login node
+matplotlib.use("Agg")      # no display on the workstation
 import matplotlib.pyplot as plt
 plt.hist(ak.flatten(branches['height']), bins=140, range=(0, 1400))
 plt.savefig("03_height_hist.png")
@@ -170,9 +178,9 @@ pulses -- saturated pulses), and a second spike at ~1080. Confirmed explanation:
   reason the analysis cuts on `area`/`nPE`. Don't call 1250 "the digitizer maximum".
 - Same spikes/channels in v35, so not a v36 artefact.
 
-Images: the Browser pane can open a local PNG (`file://...`) reliably; `scp` the PNG
-back first. A markdown image link to a path the user's machine doesn't have shows
-nothing.
+Images: have the student open the PNG in VS Code (Remote-SSH file explorer) -- it
+displays from the workstation. Never `scp` plots to a laptop to view them; that's
+exactly what the workstation setup exists to avoid.
 
 ## Stage 4: ROOT histograms (PyROOT)
 
@@ -188,13 +196,13 @@ h_height.FillN(len(heights), heights, np.ones(len(heights)))
 c1 = r.TCanvas("c1", "c1", 500, 400)
 c1.cd()
 h_height.Draw()
-c1.SaveAs("04_h_height_root.png")   # scp this back to view it
+c1.SaveAs("04_h_height_root.png")   # open it in VS Code to view
 ```
 **Expected**: **1,236,354 entries** (= Stage 2's pulse count after `height >= 500`,
 a good consistency check), mean **1106.6**, std **217.5**; same shape as the
 matplotlib plot.
 
-Point out: `r.gROOT.SetBatch(True)` for any drawing on the login node; histogram
+Point out: `r.gROOT.SetBatch(True)` for any drawing (there's no display); histogram
 names are ROOT-global (re-creating `"h_height"` replaces the old one with a warning).
 The list/`array('d')` route above is slow at this size: filling straight from numpy
 gives identical bin contents ~8x faster (0.06 s vs 0.47 s for 1.24M values):
@@ -227,7 +235,7 @@ histogram inside the loop:
 import glob
 import hist
 files = {f: "t" for f in sorted(glob.glob(
-    "/abyss/users/mjoyce/MilliQan_skims/beamOn/MilliQan_Run*_v36_beam_beamOn_medium.root"))}
+    "/t3data/abyss/users/mjoyce/MilliQan_skims/beamOn/MilliQan_Run*_v36_beam_beamOn_medium.root"))}
 h_nPE = hist.Hist.new.Reg(100, 0, 5000, name="nPE").Double()
 totalEvents = 0
 for events in uproot.iterate(files, ["nPE", "type", "runNumber"], step_size=1000):
@@ -251,14 +259,14 @@ batches without loading everything into memory at once -- this is what the
 ```python
 import sys, os
 sys.path.append(os.path.expanduser(
-    "~/scratch0/MilliqanWorkstation/milliqanOffline/Run3Detector/analysis/utilities/"))
+    "~/MilliqanWorkstation/milliqanOffline/Run3Detector/analysis/utilities/"))
 from milliqanProcessor import *
 from milliqanScheduler import *
 from milliqanCuts import *
 from milliqanPlotter import *
 from utilities import *
 import ROOT as r
-r.gROOT.SetBatch(True)   # no display on a headless login node
+r.gROOT.SetBatch(True)   # no display on the workstation
 
 filelist = [path]
 branches = ['event', 'tTrigger', 'boardsMatched', 'pickupFlag', 'fileNumber', 'runNumber',
@@ -322,8 +330,8 @@ peak at ~0 ns that is absent in beam-off data; cosmics sit at ~ -16 ns.
 **Data** (v36 `beam` skims -- the same skim selection on beam-on and beam-off runs;
 Run1000-2200 blocks exist in both directories):
 ```text
-/abyss/users/mjoyce/MilliQan_skims/beamOn/MilliQan_Run1500_v36_beam_beamOn_medium.root    (171,341 events)
-/abyss/users/mjoyce/MilliQan_skims/beamOff/MilliQan_Run1500_v36_beam_beamOff_medium.root  (116,062 events)
+/t3data/abyss/users/mjoyce/MilliQan_skims/beamOn/MilliQan_Run1500_v36_beam_beamOn_medium.root    (171,341 events)
+/t3data/abyss/users/mjoyce/MilliQan_skims/beamOff/MilliQan_Run1500_v36_beam_beamOff_medium.root  (116,062 events)
 ```
 
 **Muon Selections -> code** (all `cut=True`, in this order):
@@ -352,7 +360,7 @@ several correlated entries per event.
 ```python
 import sys, os
 sys.path.append(os.path.expanduser(
-    "~/scratch0/MilliqanWorkstation/milliqanOffline/Run3Detector/analysis/utilities/"))
+    "~/MilliqanWorkstation/milliqanOffline/Run3Detector/analysis/utilities/"))
 from milliqanProcessor import *
 from milliqanScheduler import *
 from milliqanCuts import *
@@ -362,7 +370,7 @@ import ROOT as r
 r.gROOT.SetBatch(True)
 import awkward as ak
 
-skims = "/abyss/users/mjoyce/MilliQan_skims"
+skims = "/t3data/abyss/users/mjoyce/MilliQan_skims"
 files = {
     "beamOn": f"{skims}/beamOn/MilliQan_Run1500_v36_beam_beamOn_medium.root",
     "beamOff": f"{skims}/beamOff/MilliQan_Run1500_v36_beam_beamOff_medium.root",
@@ -429,11 +437,10 @@ leg.Draw()
 c.SaveAs("07_beam_muons_vs_cosmics.png")
 ```
 
-**Running it**: ~10 min and ~0.8 GB on the login node for the two files -- run it in
-tmux. `tmux new -d -s <name> "<cmd>"` runs `<cmd>` under the login shell (tcsh), so a
-bash redirect like `2>&1` inside it makes the session die immediately with no log;
-put the command in a small bash script and run `tmux new -d -s <name> "bash
-run_07.sh"` instead. Don't set `max_events` for a quick test without explaining it:
+**Running it**: ~10 min and ~0.8 GB on cms-t3 for the two files (likely faster on
+the workstation) -- run it in tmux: put the command in a small script and run
+`tmux new -d -s tutorial-07 "bash run_07.sh"`. 0.8 GB is well inside the per-user
+memory limit (~6 GB). Don't set `max_events` for a quick test without explaining it:
 `milliqanProcessor` drops the final batch when `max_events` is reached (with
 `step_size=20000`, `max_events=40000` processes only 20,000 events).
 
@@ -473,86 +480,36 @@ What the user needs in order to rerun or modify their scripts without Claude. Gi
 them these as commands to type in their own terminal, not as something Claude runs:
 
 ```bash
-# 1. log in (on the OSU VPN if off campus) -- use their ~/.ssh/config alias if they have one
-ssh <username>@cms-t3.mps.ohio-state.edu
-
-# 2. go to the saved scripts
-cd ~/scratch0/MilliqanWorkstation/tutorial
-
-# 3. run one -- see "Which python" below for why it's this long path, not `python3`
-~/scratch0/MilliqanWorkstation/miniforge3/envs/milliqan/bin/python3 03_histograms.py
+ssh milliqan-ws                     # their ~/.ssh/config alias (see STUDENT_GUIDE.md)
+cd ~/MilliqanWorkstation/tutorial
+mqpython 03_histograms.py
 ```
 
-**Which python, and why it matters.** Typing plain `python3 03_histograms.py` on
-`cms-t3` runs the *system* Python (3.6.8), which has no `uproot`/`awkward`/`hist`, so
-every script dies immediately with `ModuleNotFoundError: No module named 'uproot'`.
-The packages live in the `milliqan` conda environment that
-`milliqan-t3-working-area-setup` installed, and that environment has its own Python
-program at:
-```text
-~/scratch0/MilliqanWorkstation/miniforge3/envs/milliqan/bin/python3
-```
-Typing that path in place of `python3` runs the script with the right Python, with no
-`conda activate` step -- which matters because `conda activate` isn't set up for
-`cms-t3`'s default tcsh shell. Walk the user through it rather than just saying "use
-the env's python":
-
-1. **Show the difference once**, so the failure is recognizable later:
-   ```bash
-   python3 --version        # Python 3.6.8   <- system python, wrong one
-   ~/scratch0/MilliqanWorkstation/miniforge3/envs/milliqan/bin/python3 --version
-                            # Python 3.x from the env <- right one
-   ```
-2. **Set up a short name** so they never type the long path. Nearly everyone on
-   `cms-t3` is in tcsh (check with `echo $0`; `-tcsh`/`tcsh` means tcsh). Offer to
-   append this line to their tcsh startup file -- ask first, don't edit their
-   dotfiles silently:
-   ```tcsh
-   alias mqpython ~/scratch0/MilliqanWorkstation/miniforge3/envs/milliqan/bin/python3
-   ```
-   **Which file**: tcsh reads `~/.tcshrc` if it exists and otherwise falls back to
-   `~/.cshrc` -- never both. Check which exists (`ls -la ~/.tcshrc ~/.cshrc`) and
-   append to that one. If only `~/.cshrc` exists (the case on at least one real
-   account, confirmed 2026-09-30), do **not** create a `~/.tcshrc`: that would
-   silently stop `~/.cshrc` -- and any aliases/PATH settings in it -- from loading.
-   Create `~/.tcshrc` only if neither exists. Back the file up first
-   (`cp ~/.cshrc ~/.cshrc.bak-<date>`), and verify in a fresh login with
-   `ssh host "mqpython --version"`.
-   Then `source` that file (or log out and back in). If they use bash instead, the
-   line goes in `~/.bashrc` with bash syntax:
-   `alias mqpython=~/scratch0/MilliqanWorkstation/miniforge3/envs/milliqan/bin/python3`.
-3. **From then on**, running any tutorial script is just:
-   ```bash
-   cd ~/scratch0/MilliqanWorkstation/tutorial
-   mqpython 03_histograms.py
-   ```
-   and `mqpython --version` is the quick check that the alias points at the env.
-
-- **Poking around interactively**: add `-i` (`mqpython -i 02_branches_and_cuts.py`)
-  to drop into a Python prompt with the script's variables still loaded -- the closest
-  thing to the notebook experience on a headless login node. Plain `mqpython` with no
-  file gives an empty prompt with the env's packages available.
-- **Viewing plots**: scripts save PNGs next to themselves; copy them back from the
-  user's own machine with
-  `scp <username>@cms-t3.mps.ohio-state.edu:scratch0/MilliqanWorkstation/tutorial/*.png .`
-  and open locally. There's no display on the login node, which is why every drawing
-  script sets batch mode.
-- **Long jobs (Stage 7, ~10 min)**: run inside tmux so a dropped connection doesn't kill
-  it. Interactively, the simplest way is `tmux new -s tutorial`, run the command
-  inside, detach with `Ctrl-b d`, and later `tmux attach -t tutorial` (`tmux ls` lists
-  sessions). Remember tmux sessions live on that specific login node -- log back in to
-  the same host to reattach.
-- **Expected noise**: the `cling::CIFactory::createCI()` error on every `import ROOT` is
-  cosmetic (see Stage 4); don't let them chase it.
+- **Which python**: `mqpython` (or `mqenv`, then `python3`). Show once that plain
+  `python3` is the system Python -- `python3 -c "import uproot"` fails with
+  `ModuleNotFoundError` -- so the error is recognizable later. Both come from the login
+  profile; there's nothing for them to add to their dotfiles.
+- **Poking around interactively**: `mqpython -i 02_branches_and_cuts.py` drops into a
+  Python prompt with the script's variables loaded. In VS Code, selecting the
+  interpreter `/opt/milliqan/miniforge3/envs/milliqan/bin/python3` gives notebooks and
+  the Run button the same env.
+- **Viewing plots**: open the PNGs in VS Code's file explorer. Don't download them.
+- **Long jobs (Stage 7)**: run inside tmux so a dropped connection doesn't kill it:
+  `tmux new -s tutorial`, run the command, detach with `Ctrl-b d`, later
+  `tmux attach -t tutorial` (`tmux ls` lists sessions). For anything that runs for
+  hours, write output to `$MQ_SCRATCH` -- see `milliqan-workstation-session` on
+  Kerberos ticket expiry.
+- **Expected noise**: the `cling::CIFactory::createCI()` error on `import ROOT` is
+  cosmetic if it appears (see Stage 4); don't let them chase it.
 - **Scaling up**: anything much bigger than a few files belongs on HTCondor, not the
-  login node -- see the `condorProcessor.py` note below.
+  workstation -- not yet wired up from there; see the `condorProcessor.py` note below.
 
 ## Wrap-up
 
 - Point them at `backgroundEstimation/`, `goodRunTools/`, `limits/` in
   `Run3Detector/analysis/` (see `milliqan/CLAUDE.md`'s layout table) as the
   production-scale versions of what they just did by hand.
-- Their saved scripts in `~/scratch0/MilliqanWorkstation/tutorial/` are a working
+- Their saved scripts in `~/MilliqanWorkstation/tutorial/` are a working
   starting point to copy and adapt for their own analysis, not just a record of the
   session. Walk through "Running the scripts on your own" above and have them run one
   script themselves, from their own terminal, before ending.

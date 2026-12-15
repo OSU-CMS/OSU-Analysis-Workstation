@@ -24,13 +24,12 @@ free -g | head -2
 
 log "Disks"
 lsblk -o NAME,SIZE,TYPE,MOUNTPOINT
-df -h / /home "$WORK_ROOT" 2>/dev/null
+df -h / /var "$WORK_ROOT" 2>/dev/null
 
 log "Provisioning state"
 getent group "$MQ_GROUP" >/dev/null && echo "group $MQ_GROUP: exists" || echo "group $MQ_GROUP: missing"
 [[ -d $WORK_ROOT ]] && echo "$WORK_ROOT: exists" || echo "$WORK_ROOT: missing"
 rpm -q fuse-sshfs >/dev/null && echo "fuse-sshfs: installed" || echo "fuse-sshfs: not installed"
-[[ -f /etc/ssh/sshd_config.d/40-milliqan.conf ]] && echo "sshd drop-in: present" || echo "sshd drop-in: missing"
 [[ -x $ENV_ROOT/miniforge3/envs/$ENV_NAME/bin/python3 ]] \
     && echo "shared env: $("$ENV_ROOT/miniforge3/envs/$ENV_NAME/bin/python3" --version)" \
     || echo "shared env: missing"

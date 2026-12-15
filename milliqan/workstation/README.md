@@ -1,73 +1,84 @@
 # milliqan analysis workstation
 
-Scripts that turn a fresh AlmaLinux 9 server into the shared milliqan analysis
-workstation. Students SSH in with their own account (key-only) and do all their
-work there; data stays on the workstation and the OSU T3, never on laptops.
+Scripts that set up `ascphy-nc267985` (AlmaLinux 9, managed by ASC IT) as the shared
+milliqan analysis workstation. Students log in with their own OSU account and do all
+their work there; data stays on the workstation and the OSU T3, never on laptops.
 
 ```text
-student laptop --ssh--> workstation (one account per student) --read-only sshfs--> OSU T3 data
+student laptop --ssh--> jump.asc.ohio-state.edu --ssh--> ascphy-nc267985 --read-only sshfs--> OSU T3 data
 ```
 
-Everything is configured in [config.sh](config.sh). Every script is safe to rerun: it
-checks what's already done and only changes what's missing.
+## What ASC handles (not these scripts)
 
-## Getting the scripts onto the machine
+- **Accounts and login**: OSU AD accounts (`name.#`), password/Kerberos login through
+  the ASC jump host. Students need ASC jump-host access and membership in the AD
+  group `phy-hill-group`; both are requests to ASC. Don't change sshd or login
+  settings -- key-only login would break the Kerberos NFS home directories.
+- **Home directories**: Kerberos NFS, mounted at login, 100 GB quota, 30 days of
+  backups users can restore themselves.
+- **Admin access**: a separate admin account (`name.#a`) with sudo. Use it only for
+  setup, and your normal account for analysis work.
+- The machine is Puppet-managed; check with ASC before relying on any local change to
+  files Puppet might own.
 
-Copy this directory over (or clone the repo there), e.g. from a laptop with the repo:
+Everything these scripts configure is in [config.sh](config.sh). Every script is safe
+to rerun: it checks what's already done and only changes what's missing.
 
-```bash
-scp -r milliqan/workstation <admin>@<workstation>:~/
-```
+## Run order (as the admin account)
 
-## Run order
+Copy this directory to the admin account's home (local disk) first, e.g. from a laptop
+with the repo: `scp -r milliqan/workstation <admin-alias>:~/`
 
-| Step | Command | Needs |
+| Step | Command | Does |
 | --- | --- | --- |
-| Survey | `provision/00_check.sh` | nothing (read-only, no sudo) -- rerun after each step to see progress |
-| Base | `sudo provision/10_base.sh` | packages (EPEL, sshfs, tmux, git), `milliqan` group, `/work`, `/etc/profile.d/milliqan.sh` |
-| SSH | `sudo provision/20_sshd.sh` | your own key login working first -- the script refuses otherwise |
-| Env | `sudo provision/30_env.sh` | internet access; ~10 GB in `/opt/milliqan`; several minutes (ROOT) |
-| T3 key | `sudo provision/40_t3_key.sh` | reachability of `cms-t3`; prints a line for the T3 side |
-| T3 side | install that line in the T3 account's `~/.ssh/authorized_keys` | the T3 account (see open decisions) |
-| Mounts | `sudo provision/50_t3_mounts.sh` | `T3_USER` set in `config.sh` |
-| Limits | `sudo provision/60_limits.sh` | -- |
-| Students | `sudo onboard/add_student.sh <user> <user>.pub "Full Name"` | the student's **public** key |
-
-To disable an account later: `sudo onboard/remove_student.sh <user>` (keeps their files).
+| Survey | `provision/00_check.sh` | read-only, no sudo -- rerun after each step to see progress |
+| Base | `sudo provision/10_base.sh` | packages (sshfs, tmux, git), `/var/scratch`, `/etc/profile.d/milliqan.sh` |
+| Env | `sudo provision/30_env.sh` | shared Python/ROOT env in `/opt/milliqan` (~10 GB, several minutes) |
+| T3 key | `sudo provision/40_t3_key.sh` | key for the T3 connection; prints a line for the T3 side |
+| T3 side | install that line in the T3 account's `~/.ssh/authorized_keys` | -- |
+| Mounts | `sudo provision/50_t3_mounts.sh` | read-only `/t3data` mounts (needs `T3_USER` in `config.sh`) |
+| Limits | `sudo provision/60_limits.sh` | per-user memory/CPU/process limits |
 
 ## What students get
 
-- Login with their own SSH key only; no passwords anywhere.
-- `~/work` -> `/work/<user>`: private work area on the large disk.
-- The shared env, read-only: `mqpython script.py`, or `mqenv` to activate it in the
-  shell (both from `/etc/profile.d/milliqan.sh`). Students can't change the shared env;
-  version changes go through `environment.yml` + `sudo provision/30_env.sh --update`.
-- T3 data under `/t3data`, read-only, at the same paths as on `cms-t3`:
-  `/abyss/users/mjoyce/MilliQan_skims/...` is `/t3data/abyss/users/mjoyce/MilliQan_skims/...`.
-- Per-user limits on memory/CPU/processes, so nobody can stall the machine. Anything
-  heavier than the tutorial belongs on T3 Condor. The limits apply to every account,
-  admins included.
+The student-facing version of this section is [STUDENT_GUIDE.md](STUDENT_GUIDE.md).
 
-Claude Code and VS Code's remote server install per user, in the student's own home:
-`curl -fsSL https://claude.ai/install.sh | bash` (then `claude` once to log in to their
-own account); VS Code installs its server automatically on first Remote-SSH connect.
+
+- `~` (NFS, backed up, 100 GB): code, scripts, plots, Claude Code and VS Code settings.
+- `$MQ_SCRATCH` = `/var/scratch/<user>`: private scratch on local disk, created at first
+  login. Not backed up. Use it for output of long-running jobs: the NFS home needs a
+  valid Kerberos ticket (8 h, renewable with `kinit -R` for up to ~12 days), so a job
+  left running in tmux past ticket expiry can lose write access to `~`.
+- The shared env, read-only: `mqpython script.py`, or `mqenv` to activate it in the
+  shell. Version changes go through `environment.yml` + `sudo provision/30_env.sh --update`.
+  Each run records the exact installed versions in `/opt/milliqan/environment.lock.txt`
+  (previous one kept, dated, if it changed) and copies it next to the scripts -- copy
+  that back into the repo and commit it with `environment.yml`.
+- T3 data under `/t3data` (readable by `phy-hill-group` only), read-only, at the same paths as on `cms-t3`:
+  `/abyss/users/mjoyce/MilliQan_skims/...` is `/t3data/abyss/users/mjoyce/MilliQan_skims/...`.
+- Per-user limits on memory/CPU/processes. The machine has ~16 GB RAM shared by
+  everyone; anything heavier than the tutorial belongs on T3 Condor.
+
+Claude Code and VS Code's remote server install per user, in the home directory:
+`curl -fsSL https://claude.ai/install.sh | bash` (then `claude` once to log in);
+VS Code installs its server automatically on first Remote-SSH connect.
 
 ## How the T3 access is secured
 
-The workstation reads T3 data through one root-owned key (`/etc/milliqan/t3_ed25519`).
-Students use the mounts but can't read the key. On the T3 side the key is restricted
-to: connections from the workstation's IP only, no shell or forwarding, and a forced
-read-only sftp server -- so even a leaked copy could only read files, only from this
-machine. Mounts are also `ro` locally; `50_t3_mounts.sh` checks a write is refused.
+The workstation reads T3 data through one root-owned key (`/etc/milliqan/t3_ed25519`,
+on local disk). Students use the mounts but can't read the key. On the T3 side the key
+is restricted to connections from the workstation's IP only, no shell or forwarding,
+and a forced read-only sftp server -- so even a leaked copy could only read files, only
+from this machine. Mounts are also `ro` locally; `50_t3_mounts.sh` checks a write is
+refused.
 
-## Open decisions (from the workstation plan)
+## Open items
 
 - **Which T3 account** the key goes in: a new service account from the T3 admins, or
-  the existing shared `milliqan` account (only with its owners' agreement). Ask the T3
-  admins whether a shared service account is allowed at all.
-- **NFS instead of sshfs**, if the T3 admins will export the data areas -- faster and
-  sturdier, and makes `40`/`50` unnecessary.
-- **Condor submission** from the workstation (submit node, or per-student T3 accounts)
-  -- not handled here yet; these scripts only give read access.
-- Whether the full mount list in `T3_MOUNTS` is right -- currently the offline trees
-  and the tutorial skims.
+  the existing shared `milliqan` account (only with its owners' agreement).
+- **A fixed IP for the workstation**: it currently gets `128.146.33.105` by DHCP, and
+  the T3-side key restriction depends on it. Ask ASC for a reservation.
+- **Puppet**: whether it manages `/etc/profile.d`, `/etc/systemd/system`, or `/opt`.
+- **Condor submission** from the workstation -- not handled yet; read access only.
+- Whether the mount list in `T3_MOUNTS` is right -- currently the offline trees and the
+  tutorial skims.
