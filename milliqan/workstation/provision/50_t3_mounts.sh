@@ -34,6 +34,15 @@ for remote in "${T3_MOUNTS[@]}"; do
     unit=$(systemd-escape --path --suffix=mount "$mp")
     auto=${unit%.mount}.automount
     mkdir -p "$mp"
+    # Open the intermediate directories (e.g. /t3data/store/user) explicitly: sudo's
+    # umask may be 077, which would leave them root-only and lock out students even
+    # though /t3data itself allows the group. The mount point itself is left alone --
+    # once mounted, a chmod on it would go to the read-only T3 side.
+    d=$(dirname "$mp")
+    while [ "$d" != "$MOUNT_ROOT" ] && [ "$d" != "/" ]; do
+        chmod 755 "$d"
+        d=$(dirname "$d")
+    done
 
     mount_unit=$(cat <<EOF
 # milliqan workstation (written by milliqan/workstation/provision/50_t3_mounts.sh)

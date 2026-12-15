@@ -18,11 +18,11 @@ ENV_NAME="milliqan"
 
 T3_HOST="cms-t3.mps.ohio-state.edu"
 
-# T3 account the workstation connects as. Not decided yet: either a new service
-# account created by the T3 admins, or the existing shared `milliqan` account
-# (only with the agreement of the people who use it). Must be set before
-# provision/50 runs.
-T3_USER=""
+# T3 account the workstation connects as: the existing shared `milliqan` account for
+# now (a dedicated service account may replace it later). Its key is restricted to
+# read-only sftp from this machine, which matters here because `milliqan` owns the
+# data it reads and could otherwise modify it.
+T3_USER="milliqan"
 
 # Root-owned key and pinned host key for that connection. Students never see either.
 T3_KEY="/etc/milliqan/t3_ed25519"
