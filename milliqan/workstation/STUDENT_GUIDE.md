@@ -26,24 +26,17 @@ VS Code "Download...", no cloud sync). If you need to share a plot, ask Matt how
        ProxyJump name.#@jump.asc.ohio-state.edu
    ```
 
-   The connection goes through ASC's jump host to the workstation, so you'll be asked
-   to log in twice (possibly with Duo each time).
-
-   *Mac/Linux only, optional:* to log in once and have later connections (including
-   VS Code reconnects) reuse it for 8 hours, add these three lines to the block:
-
-   ```text
-       ControlMaster auto
-       ControlPath ~/.ssh/cm-%r@%h:%p
-       ControlPersist 8h
-   ```
+   The connection goes through ASC's jump host to the workstation, so each login asks
+   for your password twice -- first for the jump host (followed by a Duo push), then
+   for the workstation.
 
 ## 2. Logging in
 
 - **Terminal:** `ssh milliqan-ws`
 - **VS Code:** Command Palette -> "Remote-SSH: Connect to Host..." -> `milliqan-ws`.
   Then "Open Folder" on the workstation. Everything you open, edit, and run in that
-  window is on the workstation.
+  window is on the workstation. If the password/Duo prompts don't appear or time out,
+  turn on the setting `remote.SSH.showLoginTerminal` so they show in a terminal panel.
 
 ## 3. Where things live
 
