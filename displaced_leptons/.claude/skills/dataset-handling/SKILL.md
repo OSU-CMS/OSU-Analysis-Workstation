@@ -156,7 +156,12 @@ python3 scripts/datasets/create_supplement_definition.py \
     [--overwrite | --append]
 ```
 
-- `--samples`/`--years`/`--eras` filter the catalog, same as above
+- `--samples`/`--years`/`--eras` filter the catalog, same as above. `--eras` only accepts the
+  values in the script's `ERAS` list (`B` to `I`); add a new era there before using it.
+  The 2026 data are catalog entries of year `2026` with era `B`/`D`: use
+  `--years 2026 --eras B D`. 26 entries take about 20 minutes, so run it in the background.
+  `2026` is not in `RUN_3_YEARS`, so no config runs over it until pileup and SF support
+  for 2026 is sorted out.
 - Matches supplement ROOT files to the other side's files using (run, lumi) keys read
   directly out of each file with `uproot` -- for supplement files always, and for the
   central/skim side too when in skim mode (see below).
