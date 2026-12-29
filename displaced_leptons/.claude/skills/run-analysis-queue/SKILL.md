@@ -133,7 +133,44 @@ Each check:
 3. Act on finished units: backup, resubmit or iterative pass, or mark `done` /
    `failed` and close its session.
 4. Fill free slots from the queue.
-5. Write `run_state.yaml` and report in a few lines.
+5. Write `run_state.yaml` and report in the format below.
+
+### Check-in report
+
+Report every check in exactly this format (made-up example):
+
+```
+10:51 am EST
+
+On condor (240 jobs: 224 running, 0 held)
+- emu_SingleTop · first pass · 32/40 datasets · 3 failed so far
+- emu_Diboson · resubmit 1/2 · retrying 6 failed ranges
+- emu_QCDEle · resubmit 2/2 · retrying 9 failed ranges
+
+Iterative
+- emu_WJets · resubmit 2/2 · retrying 14 failed ranges
+- emu_TTbar · extra resubmit · retrying 4 failed ranges
+
+Finished
+- emu_ZZ · 0 failed ranges
+- emu_WW · 0 failed ranges
+- emu_DY · 30 failed ranges
+
+Queued
+- emu_QCDMu
+
+Needs you: a decision on another emu_DY pass.
+
+Next check around 11:10 am.
+```
+
+- The stage comes from `round`: 0 is `first pass`, 1 is `resubmit 1/2`, 2 is
+  `resubmit 2/2`, anything past that is `extra resubmit`.
+- In a first pass, give datasets done out of the unit's total and the failed ranges
+  so far. In a resubmit, give the number of failed ranges it started with.
+- Finished units give only their failed ranges left.
+- A section with no units holds `- none`. Leave out the `Needs you` line when
+  nothing needs a decision.
 
 If a tool call errors on the permission check (an error, not a denial), retry it a
 few times within the check, then end the check. The next check picks up from the
