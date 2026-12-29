@@ -1,5 +1,5 @@
 {
   "permissions": {
-    "additionalDirectories": ["../ref", "../mnt", "../scripts"]
+    "additionalDirectories": ["../ref", "../scripts"]
   }
 }
