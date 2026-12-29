@@ -33,6 +33,9 @@ status, log tailing). If no such alias exists, use the regular personal alias an
 mention that a multiplexed one (`scripts/setup.py` can suggest and add it) would speed
 up repeated commands.
 
+**Sandbox:** run ssh/scp/rsync to FNAL hosts outside the Bash sandbox, as described in the
+root `CLAUDE.md`.
+
 FNAL LPC login typically relies on Kerberos/GSSAPI (`GSSAPIAuthentication yes`,
 `GSSAPIDelegateCredentials yes` in the ssh config), which needs a valid local Kerberos
 ticket (`kinit`) rather than a per-connection password. If `ssh` hangs or unexpectedly

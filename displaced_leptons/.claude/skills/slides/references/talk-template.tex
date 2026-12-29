@@ -1,0 +1,148 @@
+% Displaced leptons talk template (Beamer, 16:9, 12pt).
+%
+% Adapted from the disappearing tracks template: section navigation bar in the footer,
+% group-update sections (Recap / Changes / Results / Next steps). For a central talk,
+% replace the \section's with the analysis note sections. See ../SKILL.md.
+%
+% Every placeholder is marked TODO. Nothing here is a result: numbers, figures, and
+% author/logo material must come from real outputs or the presenter. Logos are NOT
+% included -- add the approved files yourself (see \titlegraphic below).
+%
+% Build: latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build talk.tex
+%    or: pdflatex twice (LPC, see ../SKILL.md "Building").
+\documentclass[aspectratio=169,12pt]{beamer}
+
+\usetheme{default}
+\usecolortheme{default}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\graphicspath{{figures/}}
+
+% ------------------------------------------------------------------ colors
+\definecolor{navbar}{RGB}{23,73,127}
+\setbeamercolor{frametitle}{fg=black,bg=white}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamercolor{section in head/foot}{fg=white,bg=navbar}
+\setbeamercolor{title in head/foot}{fg=white,bg=black}
+\setbeamercolor{structure}{fg=navbar}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+
+% ------------------------------------------------------- footer: section nav
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+    \begin{beamercolorbox}[wd=.55\paperwidth,ht=3ex,dp=1.2ex,left]{section in head/foot}%
+      \hspace*{1em}\insertsectionnavigationhorizontal{.53\paperwidth}{}{}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.45\paperwidth,ht=3ex,dp=1.2ex,right]{title in head/foot}%
+      \scriptsize
+      \insertshorttitle\ \ {\footnotesize\insertframenumber}\hspace*{1em}%
+    \end{beamercolorbox}}%
+}
+
+% ------------------------------------------------------------------- macros
+% One-line takeaway under a figure or table.
+\newcommand{\takeaway}[1]{\par\vspace{10pt}\centering\small\textbf{#1}\par}
+
+% Status line for provenance flags (e.g. "In development", "Out of date").
+\newcommand{\status}[1]{\par\vfill{\footnotesize\textit{Status: #1}}\par}
+
+% Figure that degrades to a labelled placeholder box if the file is missing. Size by
+% HEIGHT (see hep-slides).
+\newcommand{\slidefig}[2][0.66\textheight]{%
+  \IfFileExists{#2}{\includegraphics[height=#1]{#2}}%
+  {\fbox{\parbox[c][#1][c]{0.45\textwidth}{\centering TODO figure:\\ \texttt{\detokenize{#2}}}}}}
+
+% Table that degrades to a placeholder if the .tex file is missing.
+\newcommand{\slidetable}[1]{%
+  \IfFileExists{#1}{\input{#1}}%
+  {\fbox{TODO table: \texttt{\detokenize{#1}}}}}
+
+% Physics shorthand
+\newcommand{\dzero}{\ensuremath{|d_0|}}
+
+% ------------------------------------------------------------------ metadata
+\title[Displaced leptons]{Displaced Leptons}  % TODO title
+\subtitle{Meeting name}                        % TODO
+\author[Presenter]{Presenter Name}             % TODO
+\institute[OSU]{The Ohio State University}     % TODO
+\date[\today]{\today}
+% \titlegraphic{\includegraphics[height=1.2cm]{logo_osu.pdf}}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ===================================================================== Recap
+\section{Recap}
+\begin{frame}{Recap}
+  \begin{itemize}
+    \item TODO: what this topic is for
+    \item TODO: where it stood at the last update
+  \end{itemize}
+\end{frame}
+
+% =================================================================== Changes
+\section{Changes}
+\begin{frame}{ABCD estimate}
+  \centering
+  \begin{tikzpicture}[lab/.style={align=center,font=\footnotesize,text width=3.6cm},
+                      arr/.style={-{Stealth},thick}]
+    % TODO: replace the region descriptions with the real ones.
+    \node (f) {\Large $N_{D}^{\mathrm{est}} = \dfrac{N_{B}\,N_{C}}{N_{A}}$};
+    \node[lab,below left=1.2cm and 0.2cm of f]  (b) {TODO: region B};
+    \node[lab,below right=1.2cm and 0.2cm of f] (a) {TODO: region A};
+    \draw[arr] (b.north) -- ($(f.south west)!0.4!(f.south)$);
+    \draw[arr] (a.north) -- ($(f.south)!0.6!(f.south east)$);
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{TODO: what changed}
+  \begin{itemize}
+    \item TODO
+  \end{itemize}
+\end{frame}
+
+% =================================================================== Results
+\section{Results}
+\begin{frame}{TODO: plot or table name}
+  \centering
+  \slidefig{result_plot.pdf}
+  \takeaway{TODO: one-line takeaway}
+  \status{TODO: in development / out of date, or remove}
+\end{frame}
+
+\begin{frame}{TODO: table name}
+  \centering\footnotesize
+  \slidetable{tables/result.tex}
+  \takeaway{TODO: state uncertainty type (statistical only / stat. + syst.)}
+\end{frame}
+
+% ================================================================ Next steps
+\section{Next steps}
+\begin{frame}{Open questions}
+  \begin{itemize}
+    \item TODO
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Next steps}
+  \begin{itemize}
+    \item TODO
+  \end{itemize}
+\end{frame}
+
+% ==================================================================== Backup
+\appendix
+\section*{Backup}
+\begin{frame}[noframenumbering]{Backup: TODO}
+  \centering
+  \slidefig{backup_plot.pdf}
+\end{frame}
+
+\end{document}

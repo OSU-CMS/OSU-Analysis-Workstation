@@ -43,16 +43,22 @@ the psets.
 ## Dataset definitions
 
 `data/datasets_full.yaml` is a flat list, one entry per MiniAOD dataset:
-`sample`, `miniaod`, `nanoaod`, `year`, `era`, `supplements_path`, `is_mc`,
+`sample`, `miniaod`, `nanoaod`, `nanoaod_version` (integer, e.g. 12 or 15: the central
+NanoAOD version the supplement is joined to), `year`, `era`, `supplements_path`, `is_mc`,
 `global_tag` (MC only; null for data), and `cross_section` for MC. Years are written
 `2022_preEE`, `2022_postEE`, `2023_preBPix`, `2023_postBPix`, `2024`, `2025`.
 
-It is the same 409 entries as the analysis repo's `datasets/sources/datasets.yaml`
+It is the same 509 entries as the analysis repo's `datasets/sources/datasets.yaml`
 (see dataset-handling) with `global_tag` filled in for MC. Update the analysis repo's file
 first and keep the two in step. Nothing generates `datasets_full.yaml` automatically.
 
 Samples: data `EGamma`, `MET`, `Muon`, `MuonEG`; MC `DY`, `Diboson`, `TTbar`, `SingleTop`,
 `QCDEle`, `QCDMu`.
+
+**Never make 2025 MC supplements.** 2025 MC uses the 2024 MC: its yaml entries point at
+the 2024 datasets and the 2024 `supplements_path`. `create_crab_configs.py` still writes 2025
+MC configs when asked for `--years 2025` or a sample with 2025 entries, so delete those
+before submitting. Only 2025 data gets its own supplements.
 
 **2026 is not supported yet.** It appears in `LOWERED_MUON_PT_YEARS` but has no golden JSON,
 no data global tag and no `datasets_full.yaml` entries. Asking for it fails with a KeyError.
@@ -84,7 +90,7 @@ python create_crab_configs.py --samples DY --years 2024 --version 1 --priority 1
 | `globalTag` | all | Data: per-year map in the script. MC: `global_tag` from the yaml. 2025 MC uses the 2024 tag |
 | `lowerMuonPtThreshold` | data | True for 2025 (and 2026): loose-muon pt cut 2 GeV instead of 3, matching central NanoAOD's 2025 era modifier |
 | `egamma2025PtBoundaryFix` | EGamma 2025 only | Strict `>` pt cuts become `>=`, because central keeps objects exactly at the boundary and the supplement join breaks otherwise |
-| `recomputeMuonIds` | MC | True for 2022/2023 campaigns (pre-14.2 MiniAOD): recompute the cut-based muon ID bits in `PATMuonUpdater` |
+| `recomputeMuonIds` | MC | True for 2022/2023 (pre-14.2 MiniAOD) only when `nanoaod_version >= 15`: recompute the cut-based muon ID bits in `PATMuonUpdater`, matching central NanoAODv15. NanoAODv12 central did not recompute, so its supplements must not either |
 
 CRAB runs over the whole dataset (`config.Data.inputDataset`), splits it into jobs, and
 supplies each job's input files itself. The single file hardcoded in each pset's `source`
@@ -113,9 +119,17 @@ manual handling.
 From `scripts/` with the CMSSW environment and a proxy:
 
 ```bash
-python check_crab_jobs.py --dry-run
-python check_crab_jobs.py
+python3 check_crab_jobs.py --dry-run
+python3 check_crab_jobs.py
 ```
+
+Use `python3`, not `python`: in a shell where `crab` has already run, `python` resolves to
+`/usr/bin/python` with CMSSW's python paths and dies at startup (`No module named 'encodings'`).
+It runs `crab status` on every project directory one at a time, so with dozens of tasks it
+takes well over 10 minutes -- run it in tmux. CRAB refuses any command while its stored
+MyProxy credential has under 14 days left, and renewing it prompts for the certificate
+passphrase, so if every task errors with "Problems delegating My-proxy", the user has to
+run one `crab` command themselves first.
 
 For every directory in `../test/crab_projects` it checks `crab status`; a task is only
 handled when 100% finished. It moves the output to

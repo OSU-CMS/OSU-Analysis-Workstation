@@ -14,7 +14,8 @@ failed so it can be resubmitted. Always use it unless told otherwise; the stock
 This skill covers the job-specific mechanics. SSH aliases, grid proxy checks, tmux
 conventions, and node pinning come from `lpc-remote-session`; read it first if you
 haven't this session. Skim production has extra supervision rules on top of this
-skill, see `skim-manager`.
+skill, see `skim-manager`. For several channels or samples at once, see
+`run-analysis-queue`, which runs each as its own submission on top of this skill.
 
 **Terminology:** when the user says to run something "locally" here, they mean on the
 LPC, not on their own machine. It contrasts with running on condor: a single process
@@ -130,12 +131,15 @@ start or die.
 
 Check by default **every hour for a full run and every 20 minutes for a resubmit
 run**, unless the user gives a different interval. Each check is one pass of the
-commands below over ssh: report what you find, schedule the next check, and stop.
-Don't sit in a tight poll loop between checks. **Scheduling is automatic:** as soon
-as a job or resubmit is launched, and after every check while it is still running,
-schedule the next check at the full interval above (with `ScheduleWakeup`, or
-whatever the session provides) without being asked. Never schedule a shorter
-interval than the default unless the user gives one. `lpc-remote-session` has the details on
+commands below over ssh: report what you find and stop.
+Don't sit in a tight poll loop between checks. **Scheduling is automatic:** when a
+job is launched, create one recurring check (`CronCreate`) at the interval above
+without being asked. Switch it to the resubmit interval when a resubmit starts, and
+delete it once the job has finished. Do not chain one-off wake-ups where each check
+schedules the next: one failed or missed call ends the chain. Never schedule a
+shorter interval than the default unless the user gives one. In a
+`run-analysis-queue` run, that skill's single check for the whole run replaces
+this one. `lpc-remote-session` has the details on
 reaching the right login node and querying condor; the job-specific parts are:
 
 - **Progress:** `ssh <alias> "tmux capture-pane -t <session> -p"` shows the
@@ -150,8 +154,8 @@ reaching the right login node and querying condor; the job-specific parts are:
   on. Use the node recorded at launch; if it was never recorded, `lpc-locate-job`
   recovers it.
 - **Finished:** the pane is back at the `./shell` prompt, and `logfile.log` ends with
-  either "All jobs completed successfully." or a warning that N job(s) failed. Stop
-  scheduling checks once the job has finished. If failures remain, keep the session
+  either "All jobs completed successfully." or a warning that N job(s) failed. Delete the
+  recurring check once the job has finished. If failures remain, keep the session
   for the resubmit rounds. Once everything is done (the run finished and no resubmit
   is left to launch, whether it came out clean or the rounds are used up), close the
   session yourself with `tmux kill-session -t <session>` on the node recorded at
@@ -187,7 +191,8 @@ Always copy the whole output directory, as a sibling named
 `<outputdir>_backup_<YYYYMMDD>`, e.g.
 `output/emu_closure_test_v4_DY_backup_20260928`. If that name already exists (a second
 round the same day), append `_2`, `_3`, ... rather than overwriting or copying into it
-(`cp -r` into an existing directory nests the copy).
+(`cp -r` into an existing directory nests the copy). `run-analysis-queue` runs keep
+backups in the run's `backups/` folder instead.
 
 ```bash
 ssh <alias> "cd <analysis-dir>/output && cp -a <name> <name>_backup_<YYYYMMDD>"
